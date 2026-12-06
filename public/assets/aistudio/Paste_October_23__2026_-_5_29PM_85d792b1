@@ -1,0 +1,660 @@
+# B-BOX AI — INTERACTIVE UI ENGINE
+## Full Architecture, Intelligent Suggestions, Secure Rendering, Responsive Layouts, Live Progress, and Interaction System
+
+### 1. OBJECTIVE AND IMPLEMENTATION RULES
+
+Implement a production-quality Interactive UI Engine inside the existing B-Box AI application.
+
+This is a functional application feature, not a static mockup, decorative card, screenshot, or collection of non-functional boxes.
+
+The goal is to allow B-Box to transform suitable user requests and educational or explanatory topics into rich, interactive visual experiences that users can explore directly inside the conversation.
+
+The experience should feel modern, polished, responsive, smooth, intelligent, and appropriate for a premium AI assistant.
+
+Before modifying anything:
+
+1. Inspect the existing project structure, framework, dependencies, chat architecture, response streaming, model integration, rendering components, styling system, responsive breakpoints, and existing Firebase integration.
+2. Identify the current General Assistant and Code Assistant mode implementations.
+3. Determine how assistant responses are currently generated, streamed, stored, displayed, and restored after a reload.
+4. Check whether the project already has a safe component-rendering system that can be extended.
+5. Produce an implementation plan covering architecture, files to modify, security, failure recovery, and testing.
+6. Implement the feature within the existing architecture rather than creating a disconnected demo application.
+7. Reuse existing components and design tokens wherever appropriate. Do not unnecessarily redesign the entire chat interface.
+
+Do not assume a particular model, framework, renderer, or dependency is already available. Inspect the actual project and select an implementation compatible with it.
+
+---
+
+### 2. SUPPORTED MODES AND FEATURE BOUNDARIES
+
+Interactive UI generation must be supported in:
+
+- General Assistant mode.
+- Code Assistant mode.
+
+The system must integrate with the existing conversation interface, response pipeline, and mode-specific instructions.
+
+#### General Assistant mode
+
+Support interactive explanations, visual demonstrations, educational diagrams, calculators, graphs, timelines, comparisons, decision tools, interactive quizzes, scientific visualizations, and other appropriate experiences.
+
+#### Code Assistant mode
+
+Support interactive demonstrations of programming concepts, editable code examples where appropriate, algorithm visualizations, step-by-step execution diagrams, interactive component previews, data structures, and functional examples of UI behavior.
+
+Code Assistant must not automatically execute arbitrary user-supplied or model-generated code in the main application environment. Use an appropriately isolated execution or preview environment when executable code is necessary.
+
+#### Explicit user requests
+
+If the user explicitly requests an interactive UI, interactive simulation, interactive visualization, or similar experience, the system must attempt to generate that experience rather than replacing the requested deliverable with a text-only answer.
+
+If a particular request is unsupported, explain the limitation and provide the closest safe, functional alternative.
+
+#### Automatic suggestion
+
+If the user asks an ordinary question without requesting an interactive UI, the system may suggest one when an interactive experience would materially improve understanding.
+
+Do not automatically create interactive content for every question. Simple factual questions, ordinary greetings, short definitions, and requests that are already best served by text should normally receive a regular answer without an unnecessary suggestion.
+
+---
+
+### 3. INTELLIGENT INTERACTIVE-UI DETECTION
+
+Create a clear decision process before generating the final answer.
+
+Classify the request into one of these states:
+
+A. Explicit interactive request  
+The user directly requests an interactive experience. Start the interactive generation workflow.
+
+B. Strong interactive opportunity  
+The topic would benefit meaningfully from manipulation, exploration, experimentation, or visual feedback. Offer the user a Yes/No choice before presenting the ordinary final answer.
+
+C. Ordinary text request  
+The topic is better answered in text. Continue with the normal assistant response.
+
+D. Unsupported or unsafe interactive request  
+Do not attempt an unsuitable or unsafe simulation. Explain the limitation and provide an appropriate alternative.
+
+Use the following criteria to detect strong interactive opportunities:
+
+- The user could learn by changing a value and observing the result.
+- The topic contains relationships, processes, or sequences that are easier to explore visually.
+- A diagram would benefit from selectable elements or contextual information.
+- The topic involves a useful calculator, graph, timeline, comparison, quiz, or simulation.
+- The user is learning a concept that can be demonstrated through immediate feedback.
+- The experience provides meaningful additional value over a static image or written explanation.
+
+Examples include:
+- Planetary motion and orbital relationships.
+- Motion, distance, velocity, and acceleration.
+- Fractions, algebra, geometry, and mathematical graphs.
+- Cell structures and the functions of organelles.
+- Chemical reactions, where represented safely and accurately.
+- Electricity circuits and basic physics simulations.
+- Algorithms, sorting, and data structures.
+- Interactive charts, data comparisons, and calculators.
+- Historical timelines and branching decision trees.
+
+Do not use the suggestion feature simply because a topic has a visual appearance. The interactive component must provide meaningful educational or practical value.
+
+Avoid repeatedly asking the same question when the user has already accepted, declined, or explicitly requested an interactive experience for the current task.
+
+---
+
+### 4. YES/NO SUGGESTION EXPERIENCE
+
+When the system identifies a strong interactive opportunity without an explicit request, present a compact, polished suggestion directly inside the existing conversation.
+
+Suggested copy:
+
+**Make this interactive?**
+
+Explore this topic with a visual, interactive experience instead of only reading about it.
+
+Buttons:
+- Yes, make it interactive
+- No, show the normal answer
+
+Use a compact card that matches the existing B-Box design system. It must not dominate the screen or resemble an intrusive advertisement.
+
+The buttons must be real, functional controls.
+
+#### If the user clicks Yes
+
+1. Cancel or suppress the pending ordinary final-answer delivery for that request.
+2. Start the interactive generation workflow.
+3. Display the interactive-generation placeholder and truthful progress states.
+4. Generate and validate the interactive experience.
+5. Render the completed experience in the same conversation.
+6. After the experience is successfully rendered, display a useful text explanation below it.
+7. The explanation should describe the concept, controls, important visual elements, and key takeaways.
+8. Preserve the original question and relevant conversation context.
+
+Do not show the full normal answer first and then generate a duplicate interactive answer.
+
+Do not silently discard the user's original request or lose the current conversation context.
+
+#### If the user clicks No
+
+Immediately deliver the normal text answer that was prepared for the original request.
+
+Do not start unnecessary rendering, model calls, Firebase writes, or background tasks for an interactive experience that the user declined.
+
+#### If the user does not respond
+
+Keep the suggestion available without blocking the conversation indefinitely. The user must still be able to continue chatting normally.
+
+If the user sends another message before choosing, handle it correctly and do not accidentally display a stale answer or stale suggestion.
+
+#### Persistence
+
+Persist the user's choice only where useful and consistent with the existing application architecture. Avoid collecting unnecessary personal data.
+
+Do not assume that declining an interactive experience once means the user never wants one again.
+
+---
+
+### 5. INTERACTIVE UI GENERATION ARCHITECTURE
+
+Implement a modular pipeline with clearly separated responsibilities.
+
+Recommended logical stages:
+
+1. Intent and suitability detection.
+2. Interactive experience planning.
+3. Structured content generation.
+4. Schema validation and normalization.
+5. Component selection and data validation.
+6. Safe rendering and interaction initialization.
+7. Render verification.
+8. Completion and explanatory text.
+
+These stages are a recommended architecture, not a requirement to create eight separate model calls.
+
+Use the minimum number of model requests necessary to produce a high-quality result. Prefer one well-structured generation request when it is sufficient, followed by local validation and rendering. Use an additional model request only when needed for repair, missing information, or a more complex experience.
+
+#### Step 1: Plan the experience
+
+Determine:
+- What the user wants to understand or accomplish.
+- Which visual representation is appropriate.
+- Which interactions genuinely help.
+- Which facts, formulas, labels, and data are needed.
+- Whether a static diagram, chart, interactive component, or a combination is best.
+- Which controls and expected outputs the experience requires.
+
+Do not force every topic into the same template.
+
+#### Step 2: Generate a structured UI specification
+
+Prefer a typed, schema-validated component specification rather than allowing the model to emit unrestricted executable code for the entire application.
+
+The specification may describe:
+- Experience title and short description.
+- Selected layout and aspect-ratio preference.
+- Component types.
+- Labels, values, and educational content.
+- Graph and diagram data.
+- Interactive controls.
+- Initial state and allowed state changes.
+- Formulas and calculations.
+- Accessibility labels.
+- Optional follow-up explanation.
+
+Use the project's existing schema-validation tools if suitable. Otherwise, add a lightweight validator compatible with the existing stack.
+
+#### Step 3: Validate the specification
+
+Before rendering, verify:
+- The specification has the expected structure.
+- Component types are supported.
+- Required properties exist.
+- Numeric values are valid and within appropriate bounds.
+- Graphs and diagrams have valid data.
+- Interactions reference existing controls.
+- Content does not contain unsupported executable instructions.
+- The experience fits the selected layout.
+- The UI has a reasonable complexity budget.
+
+Reject or repair malformed specifications instead of passing them directly to the renderer.
+
+#### Step 4: Render from approved components
+
+Create or extend a reusable component registry with approved building blocks, such as:
+- Interactive diagrams.
+- SVG-based illustrations.
+- Charts and graphs.
+- Sliders and value controls.
+- Selectable labels and hotspots.
+- Tabs and segmented controls.
+- Accordions and contextual explanations.
+- Timelines.
+- Step-by-step algorithm visualizations.
+- Calculators.
+- Quizzes with answer feedback.
+- Expandable detail panels.
+- Responsive data tables.
+- Safe, controlled animations.
+
+The model should select and configure suitable components instead of recreating the whole interface from scratch for every request.
+
+Use SVG, CSS, Canvas, or an existing supported visualization library according to the task. Prefer scalable vector graphics for diagrams and suitable HTML/CSS components for controls and text.
+
+Use Three.js or other dedicated 3D technology only if a future, separately planned feature explicitly requires it. Do not introduce a 3D engine just to implement this two-dimensional Interactive UI feature.
+
+#### Step 5: Initialize and verify interactions
+
+Verify that:
+- Buttons work.
+- Sliders update the intended values.
+- Calculations recalculate correctly.
+- Graphs update when inputs change.
+- Tabs switch content.
+- Expandable sections open and close.
+- Quiz feedback reflects the selected answer.
+- Reset controls restore the intended initial state.
+- Interactions do not accidentally submit the chat message.
+- The UI remains usable after repeated interactions.
+
+The final result must be a working interactive experience, not merely a visual representation of controls.
+
+---
+
+### 6. SECURE RENDERING AND CODE EXECUTION
+
+Security is mandatory.
+
+Do not execute arbitrary model-generated JavaScript in the main application context.
+
+Prefer a schema-driven renderer that maps validated component specifications to known, trusted application components.
+
+If arbitrary code execution is genuinely necessary for Code Assistant previews, isolate it using an appropriately sandboxed environment with restrictive permissions.
+
+At minimum:
+- Do not expose Firebase credentials, API keys, authentication tokens, or application secrets to generated content.
+- Do not give generated code unrestricted access to the parent application.
+- Do not allow generated content to modify the conversation database directly.
+- Do not permit untrusted code to navigate the parent application or invoke privileged host actions.
+- Validate external URLs and handle them according to existing application security rules.
+- Sanitize user-visible text and any content inserted into HTML.
+- Apply a suitable content security policy and sandbox restrictions where supported.
+- Avoid unrestricted network access from generated previews.
+- Do not weaken authentication, authorization, Firebase rules, or existing application security to make the feature work.
+
+If the project already has a trusted sandbox or preview framework, inspect and extend it instead of introducing an unnecessary competing system.
+
+---
+
+### 7. VISUAL QUALITY AND DESIGN DIRECTION
+
+The Interactive UI must feel like a polished, modern AI experience.
+
+Use the existing B-Box identity: clean surfaces, thoughtful spacing, white and light-blue design elements, refined typography, subtle gradients where appropriate, clear hierarchy, and consistent interaction styling.
+
+Do not directly copy another product's proprietary UI. Develop an original B-Box visual language.
+
+The output must not look childish, pixelated, unfinished, or like a collection of generic boxes.
+
+Visual requirements:
+- Crisp text and sharp vector graphics.
+- Clear labels and legible values.
+- Appropriate visual hierarchy.
+- Consistent spacing and alignment.
+- Carefully chosen typography.
+- Subtle, purposeful transitions.
+- High-quality diagrams and meaningful visual detail.
+- Well-designed controls with visible hover, focus, active, disabled, and selected states where appropriate.
+- Appropriate loading, empty, error, and completion states.
+- Smooth interaction feedback.
+- No unnecessary borders around every element.
+- No random decorative elements that obscure the information.
+- No broken icons, overlapping content, clipped labels, or excessive whitespace.
+
+Use charts, diagrams, illustrations, controls, and other layouts according to the topic. Do not make every experience look identical.
+
+#### Visual fidelity and resolution
+
+Aim for crisp, high-density rendering, including on high-resolution displays. Use vector graphics where suitable, responsive layout measurements, device-pixel-aware rendering where supported, and optimized assets.
+
+Do not force an actual 8K bitmap render for every experience. That would waste memory and processing resources on many devices. Instead, target sharp, scalable, high-quality output at the device's supported resolution.
+
+#### Dark mode
+
+Support both light and dark mode using the existing B-Box theme system.
+
+In dark mode:
+- Use appropriate dark surfaces and readable foreground colors.
+- Ensure charts, SVGs, diagrams, controls, placeholders, and progress indicators remain visible.
+- Do not force a white background onto the entire interactive experience.
+- Maintain suitable contrast and clear focus states.
+
+---
+
+### 8. RESPONSIVE ASPECT RATIO AND LAYOUT
+
+Use responsive aspect-ratio rules, while allowing the user to override them.
+
+#### Desktop and PC
+
+Default to a 16:9 interactive experience when the user has not specified a different layout.
+
+Use the available conversation width appropriately. Avoid stretching content beyond its natural size or creating excessive horizontal overflow.
+
+#### Mobile
+
+Prefer a portrait-oriented 9:16 experience when that layout suits the content and the user has not specified otherwise.
+
+Adapt controls for touch input, readable text, narrow widths, and limited vertical space. A portrait layout must not become a tiny, unreadable version of a desktop layout.
+
+#### Tablets
+
+Choose a responsive layout based on the actual available width, orientation, and component needs. Use 16:9 where it fits well, but allow portrait layouts when they improve usability.
+
+#### Explicit user preference
+
+If the user requests a specific aspect ratio, orientation, or layout, respect that request whenever technically feasible.
+
+#### Important implementation details
+
+- Use CSS aspect-ratio and responsive constraints where supported.
+- Recalculate layout when the available container size changes.
+- Prevent overflow and overlapping controls.
+- Avoid relying solely on device labels; actual viewport size and available space should drive the layout.
+- Make interactive content usable at common mobile, tablet, laptop, and desktop sizes.
+- Provide a sensible fallback for unusually small screens.
+
+---
+
+### 9. INTERACTIVE-GENERATION PLACEHOLDER
+
+Create a dedicated loading experience for Interactive UI generation.
+
+Do not reuse the image-generation placeholder. Image generation and interactive rendering are different workflows and must have their own presentation.
+
+#### Placeholder appearance
+
+- Use a neutral grey or theme-aware surface.
+- Keep the initial layout clean and understated.
+- Do not add a heavy border or an unnecessary card frame.
+- Use a consistent container whose dimensions are suitable for the eventual experience.
+- Default to a 16:9 container on desktop and a portrait-oriented container on mobile when appropriate.
+- Adapt to the current light or dark theme.
+- Avoid excessive shimmer, flashing, or distracting animations.
+
+#### Text placement
+
+Display short status messages near the top-left corner of the placeholder, within the assistant's response area.
+
+Example rotating messages:
+- Planning your interactive experience…
+- Building the visual components…
+- Connecting the interactions…
+- Validating the preview…
+- Preparing your experience…
+
+Show only the status appropriate to the actual current stage. Do not rotate messages randomly to create the illusion of work.
+
+#### Progress placement
+
+Show the progress indicator near the bottom-right corner of the placeholder.
+
+Display:
+- A percentage when a meaningful progress estimate is available.
+- A compact progress indicator.
+- The current stage when useful.
+
+Keep the percentage visually secondary to the main experience.
+
+#### Truthful progress
+
+Never fabricate progress percentages or claim a stage has completed when it has not.
+
+If exact progress cannot be measured, use an indeterminate progress indicator with a truthful stage label instead of inventing precise percentages.
+
+Do not leave the interface stuck at an arbitrary value such as 94%.
+
+The placeholder must be removed or transformed into the completed interactive experience once rendering succeeds.
+
+If generation or rendering fails, display a clear error state and provide a retry option where appropriate.
+
+---
+
+### 10. PERFORMANCE AND 10–20 SECOND TARGET
+
+Target approximately 10–20 seconds for a typical interactive experience, depending on the complexity of the topic, model latency, network conditions, device capability, and rendering workload.
+
+Treat this as a performance target, not a guaranteed deadline.
+
+Do not introduce artificial delays to make the feature appear more polished.
+
+Recommended performance strategy:
+- Reuse existing model and application infrastructure.
+- Avoid unnecessary duplicate model calls.
+- Use a compact, structured specification.
+- Validate locally when possible.
+- Render incrementally only when partial content is valid and useful.
+- Defer nonessential visual effects.
+- Lazy-load heavy components when appropriate.
+- Keep chart and diagram updates efficient.
+- Avoid unnecessary Firebase writes.
+- Use cancellation and timeout handling for stale or stalled work.
+- Avoid rebuilding the entire experience when only one value changes.
+- Clean up listeners, animation loops, and resources when the component unmounts.
+- Use caching only when it is correct, safe, and consistent with the current user and conversation.
+
+Measure real elapsed time in development and testing. Do not claim a 10-second or 20-second result without measurements.
+
+For complex requests that exceed the target, continue showing truthful progress and allow cancellation or recovery instead of falsely reporting success.
+
+---
+
+### 11. INTERACTION VARIETY AND FUNCTIONAL DEPTH
+
+The system must choose interactions based on what helps the user.
+
+Possible interaction patterns include:
+- Clickable diagrams with contextual information.
+- Sliders that change values and update results.
+- Buttons that advance a process step by step.
+- Play, pause, and reset controls for suitable simulations.
+- Tabs that organize related information.
+- Selectable layers or categories.
+- Interactive graphs with adjustable inputs.
+- Calculators with immediate results.
+- Timelines with selectable events.
+- Quizzes with answer feedback.
+- Before-and-after comparisons.
+- Expandable explanations.
+- Data filters.
+- Searchable labels where useful.
+- Guided explorations.
+- Algorithm visualizations showing intermediate steps.
+
+Use only interactions relevant to the topic. Do not include a large number of meaningless controls just to claim the UI is interactive.
+
+Where mathematical or scientific calculations are shown, use validated formulas and appropriate units. Clearly distinguish a simplified educational simulation from a complete real-world physical model.
+
+Do not present invented data as verified fact.
+
+For educational topics, provide useful labels, a concise legend where necessary, and meaningful feedback when users interact with the experience.
+
+---
+
+### 12. TEXT EXPLANATION BELOW THE COMPLETED EXPERIENCE
+
+When an interactive experience is generated, place a clear text explanation below it.
+
+The explanation should be tailored to the actual UI rather than being generic filler.
+
+Include, as appropriate:
+1. What the experience demonstrates.
+2. What the major visual elements represent.
+3. How to interact with the controls.
+4. What happens when values or selections change.
+5. The main concept, formula, relationship, or takeaway.
+6. Relevant limitations or assumptions.
+
+Use the user's original question and the same conversation context.
+
+Avoid repeating the entire interactive UI in prose. The text should complement the experience and make it easier to understand.
+
+Do not show this post-experience explanation as if generation had succeeded before the experience is ready.
+
+---
+
+### 13. CANCELLATION, RETRIES, AND ERROR RECOVERY
+
+Treat generation and rendering as separate operations that can independently succeed or fail.
+
+Handle at least these states:
+- Idle.
+- Suggestion awaiting a choice.
+- Planning.
+- Generating the specification.
+- Validating.
+- Rendering.
+- Initializing interactions.
+- Completed.
+- Failed.
+- Cancelled.
+- Timed out.
+
+Requirements:
+- A failed model request must not leave a permanent loading placeholder.
+- A failed validation must not crash the chat.
+- A failed renderer must not corrupt the normal assistant response flow.
+- A timeout must produce a clear recovery path.
+- A retry must not create duplicate interactive experiences.
+- A cancelled task must not later overwrite a newer response.
+- A late result must be ignored when its originating request is no longer active.
+- If rendering fails but a valid text explanation is available, offer a useful text fallback.
+- If the user explicitly requested an interactive UI, clearly explain when the requested experience could not be produced.
+- If the user declined the suggestion, do not silently restart generation in the background.
+
+Use stable request identifiers or equivalent safeguards to associate generated content with the correct message and prevent stale asynchronous results from appearing in the wrong conversation.
+
+---
+
+### 14. FIREBASE AND CONVERSATION PERSISTENCE
+
+Inspect the current Firebase and conversation architecture before making changes.
+
+If the existing application persists assistant messages and interactive content through Firebase, extend that system appropriately.
+
+Requirements:
+- Associate each interactive experience with the correct conversation and message.
+- Use stable identifiers for generated experiences.
+- Preserve the existing message schema where possible.
+- Store the structured specification or a compatible representation only when needed to restore the experience.
+- Preserve the relevant user prompt and explanatory response.
+- Restore completed interactive experiences after a reload when the application's existing history design supports restoring that conversation.
+- Handle loading and persistence failures without blocking ordinary AI chat.
+- Avoid writing the same completed experience repeatedly.
+- Do not store large generated assets unnecessarily.
+- Do not allow a late save to recreate content that the user has deleted.
+- Respect the current authentication and conversation ownership rules.
+- Keep existing Firestore security rules intact unless a separately justified, security-reviewed change is required.
+
+Do not introduce new Firebase projects, credentials, collections, or schema migrations without first determining what is necessary.
+
+If Firebase is unavailable, provide a clear local/session fallback where technically appropriate. Never claim that content is permanently saved when persistence has not succeeded.
+
+---
+
+### 15. ACCESSIBILITY AND DEVICE INPUT
+
+Make the interactive experience usable by as many users as reasonably possible.
+
+- Use semantic controls and accessible names.
+- Support keyboard navigation for interactive controls.
+- Provide visible focus indicators.
+- Ensure adequate color contrast.
+- Do not communicate essential information through color alone.
+- Respect reduced-motion preferences.
+- Make touch targets practical on mobile devices.
+- Avoid hover-only interactions.
+- Keep text selectable where appropriate.
+- Ensure that important information is not hidden exclusively behind an interaction.
+
+The experience should remain understandable even if animations are disabled.
+
+---
+
+### 16. TESTING AND ACCEPTANCE CRITERIA
+
+Test the feature in the real application rather than relying only on static inspection.
+
+#### Request handling
+1. Explicit interactive request starts the Interactive UI workflow.
+2. An ordinary factual question receives a normal answer without an unnecessary suggestion.
+3. A strong interactive opportunity shows a working Yes/No suggestion.
+4. Clicking Yes suppresses the pending normal answer and produces one interactive experience followed by its explanation.
+5. Clicking No produces the normal answer without starting the interactive workflow.
+6. Sending another message while the suggestion is visible does not display a stale response.
+
+#### Rendering and interactions
+7. Valid structured content renders correctly.
+8. Malformed structured content is rejected or safely repaired.
+9. Sliders, tabs, buttons, diagrams, charts, and other selected controls work as intended.
+10. Mathematical calculations and displayed units are correct.
+11. No generated code receives unrestricted access to the main application.
+12. Unsupported content produces a useful fallback rather than a broken preview.
+
+#### Responsive layout
+13. Desktop defaults to a suitable 16:9 layout.
+14. Mobile adapts to a usable portrait layout when appropriate.
+15. Tablet layouts adapt to available space.
+16. An explicitly requested aspect ratio is respected where feasible.
+17. Small screens do not show clipped labels, overlapping controls, or unusable horizontal overflow.
+18. Light and dark themes both render correctly.
+
+#### Progress and performance
+19. The placeholder shows truthful stages and meaningful progress.
+20. Unknown progress is represented honestly without fabricated percentages.
+21. Successful rendering removes the loading state.
+22. Model, validation, and rendering failures do not leave an infinite spinner.
+23. Cancellation, timeout, and retry behavior work correctly.
+24. Measure actual end-to-end latency for representative simple and complex requests.
+25. Check memory usage, unnecessary re-renders, and resource cleanup on repeated interactions.
+
+#### Conversation persistence
+26. Completed interactive content is associated with the correct conversation.
+27. Reloading a conversation restores the experience if persistence is supported.
+28. Firebase failures do not break ordinary chat.
+29. Deleted conversations and stale requests cannot unexpectedly recreate or overwrite interactive content.
+
+#### Regression
+30. Normal General Assistant responses still work.
+31. Normal Code Assistant responses still work.
+32. Existing image-generation behavior and all four image-generation modes remain untouched by this feature unless a separately authorized change is required.
+33. Existing authentication, conversation context, model settings, Thinking Capacity controls, and quota handling remain functional.
+34. Verify the feature on representative desktop and mobile viewports.
+
+Do not claim a test passed unless it was actually executed and its result observed. Clearly list any tests that could not be run.
+
+---
+
+### 17. IMPLEMENTATION REPORT
+
+After implementation, provide a concise but complete report containing:
+
+- The existing architecture discovered.
+- The implementation approach chosen and why.
+- The files created or modified.
+- How intent detection and the Yes/No flow work.
+- How structured generation and safe rendering work.
+- How responsive aspect ratios are selected.
+- How progress is calculated or represented.
+- How errors, retries, cancellation, and persistence are handled.
+- Actual latency measurements where available.
+- Tests performed and their observed results.
+- Remaining limitations and recommended follow-up work.
+
+Do not redesign the Gallery, implement 3D Models, or modify unrelated features as part of this task. Those are separate future projects.
+
+Do not silently omit requirements. If something cannot be implemented safely within the existing architecture, explain the blocker and propose the smallest safe alternative.
+
+### FINAL MANDATORY CORE-PROTECTION SAFEGUARD
+
+Do not break, degrade, or alter the working Gemini API request-response flow, model configuration, system instructions, conversation context, Thinking Capacity controls, quota/error handling, fallback behavior, or normal chat in any mode. Preserve existing core behavior and recent performance improvements. Integrate Interactive UI as a modular feature with isolated state, rendering, and failure handling. If any implementation risks affecting the working Gemini core, isolate it behind a reversible feature flag and preserve the existing behavior. Do not replace the existing chat pipeline unnecessarily, weaken security, or claim successful implementation or testing without evidence.

@@ -1,0 +1,11 @@
+{
+  "name": "B BOX",
+  "description": "Next-generation AI assistant combining conversational AI, image generation, intelligent quota and thinking capacity management, Google Workspace & Maps integration, and a document creation engine.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

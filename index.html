@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>B BOX</title>
+    <meta name="description" content="Next-generation AI assistant combining conversational AI, image generation, intelligent quota and thinking capacity management, Google Workspace & Maps integration, and a document creation engine." />
+    <meta property="og:title" content="B BOX" />
+    <meta property="og:description" content="Next-generation AI assistant combining conversational AI, image generation, intelligent quota and thinking capacity management, Google Workspace & Maps integration, and a document creation engine." />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+      };
+        (function () {
+        try {
+          var savedTheme = localStorage.getItem('bbox_theme') === 'dark' ? 'dark' : 'light';
+          var savedUi = localStorage.getItem('bbox_ui_style') === 'classic' ? 'classic' : 'glass';
+          var savedLang = localStorage.getItem('bbox_language') || 'en';
+          var supported = ['en','kn','hi','ta','te','ml','bn','gu','pa','mr','ur','ar'];
+          if (supported.indexOf(savedLang) === -1) savedLang = 'en';
+          var isRtl = savedLang === 'ur' || savedLang === 'ar';
+          var fontMap = {
+            en: "'Google Sans', 'Google Sans Flex', 'Product Sans', system-ui, -apple-system, sans-serif",
+            kn: "'Noto Sans Kannada', 'Google Sans', system-ui, sans-serif",
+            hi: "'Noto Sans Devanagari', 'Google Sans', system-ui, sans-serif",
+            ta: "'Noto Sans Tamil', 'Google Sans', system-ui, sans-serif",
+            te: "'Noto Sans Telugu', 'Google Sans', system-ui, sans-serif",
+            ml: "'Noto Sans Malayalam', 'Google Sans', system-ui, sans-serif",
+            bn: "'Noto Sans Bengali', 'Google Sans', system-ui, sans-serif",
+            gu: "'Noto Sans Gujarati', 'Google Sans', system-ui, sans-serif",
+            pa: "'Noto Sans Gurmukhi', 'Google Sans', system-ui, sans-serif",
+            mr: "'Noto Sans Devanagari', 'Google Sans', system-ui, sans-serif",
+            ur: "'Noto Nastaliq Urdu', 'Noto Sans Arabic', 'Google Sans', system-ui, sans-serif",
+            ar: "'Noto Sans Arabic', 'Google Sans', system-ui, sans-serif"
+          };
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark', 'ui-glass', 'ui-classic');
+          root.classList.add(savedTheme, savedUi === 'classic' ? 'ui-classic' : 'ui-glass');
+          root.setAttribute('data-theme', savedTheme);
+          root.lang = savedLang;
+          root.dir = isRtl ? 'rtl' : 'ltr';
+          root.style.setProperty('--font-main', fontMap[savedLang] || fontMap.en);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Google+Sans+Flex:wght@400..700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/glass.css">
+    <style>
+      :root {
+        --font-sans: 'Google Sans', 'Google Sans Flex', 'Product Sans', system-ui, -apple-system, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --font-main: var(--font-sans);
+      }
+      html, body {
+        background-color: transparent;
+      }
+      body {
+        font-family: var(--font-main);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+        line-height: 1.5;
+        letter-spacing: -0.012em;
+        font-weight: 400;
+        font-variation-settings: "wght" 400;
+      }
+      /* Standard elements follow the active script-appropriate --font-main stack */
+      html, body, button, input, select, textarea {
+        font-family: var(--font-main);
+      }
+      /* Native, prominent blinking caret */
+      input, textarea {
+        caret-color: #2563eb;
+      }
+      .dark input, .dark textarea {
+        caret-color: #38bdf8;
+      }
+      /* Modern Emoji Rendering - System Native */
+      .emoji {
+        font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      /* Use dynamic script-aware --font-main for sans and JetBrains Mono strictly for code */
+      .font-sans, [class*="font-sans"] {
+        font-family: var(--font-main) !important;
+      }
+      .font-mono, [class*="font-mono"], pre, code, kbd, samp {
+        font-family: var(--font-mono) !important;
+        direction: ltr !important;
+        unicode-bidi: isolate;
+      }
+      [dir="rtl"] body,
+      [dir="rtl"] input,
+      [dir="rtl"] textarea {
+        text-align: start;
+      }
+      /* Premium Typography Scaling for Headings */
+      h1, h2, h3, h4, h5, h6 {
+        font-family: var(--font-main) !important;
+        letter-spacing: -0.022em;
+        line-height: 1.25;
+        font-weight: 500;
+        font-variation-settings: "wght" 500, "opsz" 32;
+      }
+      [lang="kn"] h1, [lang="kn"] h2, [lang="kn"] h3,
+      [lang="hi"] h1, [lang="hi"] h2, [lang="hi"] h3,
+      [lang="ta"] h1, [lang="ta"] h2, [lang="ta"] h3,
+      [lang="te"] h1, [lang="te"] h2, [lang="te"] h3,
+      [lang="ml"] h1, [lang="ml"] h2, [lang="ml"] h3,
+      [lang="bn"] h1, [lang="bn"] h2, [lang="bn"] h3,
+      [lang="gu"] h1, [lang="gu"] h2, [lang="gu"] h3,
+      [lang="pa"] h1, [lang="pa"] h2, [lang="pa"] h3,
+      [lang="mr"] h1, [lang="mr"] h2, [lang="mr"] h3,
+      [lang="ur"] h1, [lang="ur"] h2, [lang="ur"] h3,
+      [lang="ar"] h1, [lang="ar"] h2, [lang="ar"] h3 {
+        letter-spacing: 0 !important;
+        line-height: 1.45;
+      }
+      /* Specific Hero Title weighting */
+      .hero-title {
+        font-family: var(--font-main) !important;
+        font-weight: 600 !important;
+        font-variation-settings: "wght" 600 !important;
+        letter-spacing: -0.02em !important;
+      }
+      /* Custom selection color */
+      ::selection {
+        background: rgba(37, 99, 235, 0.16);
+        color: #1e40af;
+      }
+      .dark ::selection {
+        background: rgba(56, 189, 248, 0.25);
+        color: #e0f2fe;
+      }
+      /* Custom scrollbar for webkit */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.22);
+        border-radius: 20px;
+        transition: background 0.3s ease;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(148, 163, 184, 0.42);
+      }
+      .glass-panel {
+        background: rgba(255, 255, 255, 0.80);
+        backdrop-filter: blur(16px) saturate(160%);
+        -webkit-backdrop-filter: blur(16px) saturate(160%);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+      }
+      .dark .glass-panel {
+        background: rgba(10, 13, 20, 0.86);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+      }
+      /* Clean fast interactive transitions */
+      button, a, [role="button"], .hover-glow {
+        transition: background-color 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                    border-color 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                    color 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                    box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                    opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @media (hover: hover) {
+        .hover-glow:hover {
+          box-shadow: 0 6px 18px -2px rgba(59, 130, 246, 0.16);
+          transform: translateY(-1px);
+        }
+      }
+
+      /* Unified Multilingual Font Alignment */
+      body {
+        line-height: 1.6;
+        text-underline-offset: 4px;
+        font-variation-settings: "wght" 400;
+      }
+
+      /* Auto-adjust for regional scripts using Google Sans Flex features where possible */
+      [lang]:not([lang="en"]) {
+        line-height: 1.8;
+      }
+      
+      /* Rebalancing alignments for icons */
+      .flex.items-center.gap-2 svg, 
+      .flex.items-center.gap-3 svg {
+        margin-top: -1px;
+      }
+      
+      button svg, .btn svg {
+        display: inline-block;
+        vertical-align: middle;
+        margin-top: -2px;
+      }
+
+      /* Premium Typography Hierarchy */
+      .tracking-tight { letter-spacing: -0.025em !important; }
+      .tracking-tighter { letter-spacing: -0.05em !important; }
+      
+      /* Chat bubble specific typography balancing */
+      .chat-bubble {
+        line-height: 1.65;
+        font-variation-settings: "wght" 400;
+      }
+
+      /* B-BOX Prism Syntax Highlighting Theme - Dark Mode (Default) */
+      .token.comment, .token.prolog, .token.doctype, .token.cdata {
+        color: #64748b !important;
+        font-style: italic;
+      }
+      .token.punctuation {
+        color: #94a3b8 !important;
+      }
+      .token.property, .token.tag, .token.boolean, .token.number, .token.constant, .token.symbol, .token.deleted {
+        color: #f59e0b !important;
+      }
+      .token.selector, .token.attr-name, .token.string, .token.char, .token.builtin, .token.inserted {
+        color: #10b981 !important;
+      }
+      .token.operator, .token.entity, .token.url, .language-css .token.string, .style .token.string {
+        color: #38bdf8 !important;
+      }
+      .token.atrule, .token.attr-value, .token.keyword {
+        color: #60a5fa !important;
+        font-weight: 600;
+      }
+      .token.function, .token.class-name {
+        color: #a78bfa !important;
+      }
+      .token.regex, .token.important, .token.variable {
+        color: #ec4899 !important;
+      }
+
+      /* Light Theme Token Overrides */
+      .light .token.comment, [data-theme="light"] .token.comment {
+        color: #64748b !important;
+      }
+      .light .token.punctuation, [data-theme="light"] .token.punctuation {
+        color: #475569 !important;
+      }
+      .light .token.property, .light .token.number, .light .token.constant, [data-theme="light"] .token.number {
+        color: #d97706 !important;
+      }
+      .light .token.string, .light .token.char, [data-theme="light"] .token.string {
+        color: #059669 !important;
+      }
+      .light .token.operator, [data-theme="light"] .token.operator {
+        color: #0284c7 !important;
+      }
+      .light .token.keyword, [data-theme="light"] .token.keyword {
+        color: #2563eb !important;
+        font-weight: 600;
+      }
+      .light .token.function, .light .token.class-name, [data-theme="light"] .token.function {
+        color: #7c3aed !important;
+      }
+      .light .token.tag, .light .token.attr-name, [data-theme="light"] .token.tag {
+        color: #db2777 !important;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0"
+  }
+}
+</script>
+</head>
+  <body class="text-slate-900 dark:text-slate-100 font-sans">
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>

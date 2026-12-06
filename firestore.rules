@@ -1,0 +1,213 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMessage(data, userId) {
+      return data.id is string
+        && data.id.size() <= 128
+        && data.userId == userId
+        && (!data.keys().contains('content') || (data.content is string && data.content.size() <= 500000));
+    }
+
+    function isValidChatSession(data) {
+      return data.id is string
+        && data.id.size() <= 128
+        && data.userId == request.auth.uid
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() <= 200))
+        && (!data.keys().contains('preview') || (data.preview is string && data.preview.size() <= 10000));
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['lastUpdated'])
+        && (!data.keys().contains('customInstructions') || (data.customInstructions is string && data.customInstructions.size() <= 10000))
+        && (!data.keys().contains('facts') || (data.facts is list && data.facts.size() <= 100))
+        && (!data.keys().contains('preferences') || (data.preferences is map &&
+             (!data.preferences.keys().contains('theme') || data.preferences.theme in ['light', 'dark', 'system']) &&
+             (!data.preferences.keys().contains('preferredTone') || (data.preferences.preferredTone is string && data.preferences.preferredTone.size() <= 100))
+           ))
+        && data.lastUpdated is int;
+    }
+
+    function isValidVideoProject(data, userId) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id',
+          'userId',
+          'title',
+          'pageTitle',
+          'prompt',
+          'modelId',
+          'providerId',
+          'mode',
+          'aspectRatio',
+          'resolution',
+          'durationSec',
+          'status',
+          'cards',
+          'assets',
+          'assistantMessages',
+          'chatTabs',
+          'activeChatTabId',
+          'activeSkillIds',
+          'activeJobIds',
+          'finalVideoUrl',
+          'thumbnailUrl',
+          'canvasViewport',
+          'workspaceLayout',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.userId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.createdAt is int
+        && data.updatedAt is int
+        && (!data.keys().contains('pageTitle') || (data.pageTitle is string && data.pageTitle.size() <= 100))
+        && (!data.keys().contains('prompt') || (data.prompt is string && data.prompt.size() <= 20000))
+        && (!data.keys().contains('modelId') || (data.modelId is string && data.modelId.size() <= 128))
+        && (!data.keys().contains('providerId') || (data.providerId is string && data.providerId.size() <= 64))
+        && (!data.keys().contains('status') || data.status in ['Draft', 'Preparing', 'Queued', 'Generating', 'Processing', 'Completed', 'Failed', 'Cancelled'])
+        && (!data.keys().contains('cards') || (data.cards is list && data.cards.size() <= 40))
+        && (!data.keys().contains('assets') || (data.assets is list && data.assets.size() <= 30))
+        && (!data.keys().contains('assistantMessages') || (data.assistantMessages is list && data.assistantMessages.size() <= 80))
+        && (!data.keys().contains('chatTabs') || (data.chatTabs is list && data.chatTabs.size() <= 25))
+        && (!data.keys().contains('activeChatTabId') || (data.activeChatTabId is string && data.activeChatTabId.size() <= 128))
+        && (!data.keys().contains('activeSkillIds') || (data.activeSkillIds is list && data.activeSkillIds.size() <= 25))
+        && (!data.keys().contains('activeJobIds') || (data.activeJobIds is list && data.activeJobIds.size() <= 30));
+    }
+
+    function isAllowedChatCollection(collectionName) {
+      return collectionName == 'general_assistant_chats'
+        || collectionName == 'code_assistant_chats'
+        || collectionName == 'research_assistant_chats'
+        || collectionName == 'creative_writer_chats';
+    }
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      match /profile/settings {
+        allow get, list, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidUserProfile(incoming());
+      }
+
+      match /connections/{connectorId} {
+        allow get, delete: if isOwner(userId) && isValidId(connectorId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(connectorId) && incoming().userId == userId;
+      }
+
+      match /video_projects/{projectId} {
+        allow get, delete: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidId(projectId)
+          && incoming().id == projectId
+          && isValidVideoProject(incoming(), userId);
+        allow update: if isOwner(userId)
+          && isValidId(projectId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && isValidVideoProject(incoming(), userId);
+      }
+
+      match /memory/{docId} {
+        allow get, delete: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /uploads/{uploadId} {
+        allow get, delete: if isOwner(userId) && isValidId(uploadId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(uploadId);
+      }
+
+      match /generated_images/{imageId} {
+        allow get, delete: if isOwner(userId) && isValidId(imageId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(imageId) && incoming().userId == userId;
+      }
+
+      match /gallery/{imageId} {
+        allow get, delete: if isOwner(userId) && isValidId(imageId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(imageId) && incoming().userId == userId;
+      }
+
+      match /{collectionName}/{chatId} {
+        allow get, delete: if isAllowedChatCollection(collectionName) && isOwner(userId) && isValidId(chatId);
+        allow list: if isAllowedChatCollection(collectionName) && isOwner(userId);
+
+        allow create: if isAllowedChatCollection(collectionName)
+          && isOwner(userId)
+          && isValidId(chatId)
+          && incoming().id == chatId
+          && isValidChatSession(incoming());
+
+        allow update: if isAllowedChatCollection(collectionName)
+          && isOwner(userId)
+          && isValidId(chatId)
+          && isValidChatSession(incoming())
+          && incoming().userId == existing().userId
+          && (incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updatedAt', 'preview']));
+
+        match /messages/{messageId} {
+          allow get, delete: if isAllowedChatCollection(collectionName) && isOwner(userId) && isValidId(messageId);
+          allow list: if isAllowedChatCollection(collectionName) && isOwner(userId);
+
+          allow create: if isAllowedChatCollection(collectionName)
+            && isOwner(userId)
+            && isValidId(messageId)
+            && incoming().id == messageId
+            && isValidMessage(incoming(), userId);
+
+          allow update: if isAllowedChatCollection(collectionName)
+            && isOwner(userId)
+            && isValidId(messageId)
+            && isValidMessage(incoming(), userId)
+            && incoming().userId == existing().userId
+            && (incoming().diff(existing()).affectedKeys().hasOnly([
+              'content',
+              'attachments',
+              'generatedImage',
+              'generatedDocument',
+              'groundingLinks',
+              'isStreaming',
+              'isThinking',
+              'isGeneratingImage',
+              'imageAspectRatio',
+              'imagePrompt',
+              'interactiveUI',
+              'interactiveUIState',
+              'interactiveOpportunityTopic',
+              'pendingNormalAnswer'
+            ]));
+        }
+      }
+    }
+  }
+}

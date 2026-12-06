@@ -1,0 +1,211 @@
+{
+  "entities": {
+    "ChatSession": {
+      "title": "Chat Session",
+      "description": "Represents a conversation between user and AI",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "updatedAt": { "type": "number" },
+        "preview": { "type": "string" },
+        "userId": { "type": "string" },
+        "skillMode": { "type": "string" }
+      },
+      "required": ["id", "title", "updatedAt", "preview", "userId", "skillMode"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "An individual message in a chat session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model", "system"] },
+        "content": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "userId": { "type": "string" },
+        "attachments": { 
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "type": "string" },
+              "previewUrl": { "type": "string" },
+              "mimeType": { "type": "string" },
+              "storagePath": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          }
+        },
+        "generatedImage": { "type": "string" },
+        "groundingLinks": { "type": "array" }
+      },
+      "required": ["id", "sessionId", "role", "content", "timestamp", "userId"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User preferences, language setting, custom instructions, and memory facts",
+      "type": "object",
+      "properties": {
+        "language": { "type": "string" },
+        "customInstructions": { "type": "string" },
+        "facts": { "type": "array", "items": { "type": "string" } },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "theme": { "type": "string", "enum": ["light", "dark", "system"] },
+            "preferredTone": { "type": "string" }
+          }
+        },
+        "lastUpdated": { "type": "number" }
+      }
+    },
+    "UploadMetadata": {
+      "title": "Upload Metadata",
+      "description": "Metadata for files uploaded by the user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "url": { "type": "string" },
+        "type": { "type": "string" },
+        "name": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "userId": { "type": "string" },
+        "chatId": { "type": "string" },
+        "storagePath": { "type": "string" }
+      }
+    },
+    "GeneratedImage": {
+      "title": "Generated Image",
+      "description": "Metadata for persistent generated images",
+      "type": "object",
+      "properties": {
+        "imageId": { "type": "string" },
+        "chatId": { "type": "string" },
+        "userId": { "type": "string" },
+        "storageUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "prompt": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "generationMode": { "type": "string" },
+        "imageType": { "type": "string" },
+        "status": { "type": "string", "enum": ["Generating", "Completed", "Failed", "Restoring"] }
+      },
+      "required": ["imageId", "chatId", "userId", "storageUrl", "thumbnailUrl", "prompt", "timestamp", "generationMode", "status"]
+    },
+    "UserConnection": {
+      "title": "User Connection",
+      "description": "Per-account external service connector status and configuration",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "provider": { "type": "string" },
+        "name": { "type": "string" },
+        "status": { "type": "string", "enum": ["connected", "disconnected", "attention"] },
+        "connectedAt": { "type": "number" },
+        "accountEmail": { "type": "string" },
+        "userId": { "type": "string" },
+        "scopes": { "type": "array", "items": { "type": "string" } },
+        "metadata": { "type": "object" }
+      },
+      "required": ["id", "provider", "name", "status", "connectedAt", "userId"]
+    },
+    "VideoProject": {
+      "title": "Video Project",
+      "description": "Persistent B-Box Video Studio project containing canvas cards, model preferences, assets, and storyboard runs",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "pageTitle": { "type": "string" },
+        "prompt": { "type": "string" },
+        "modelId": { "type": "string" },
+        "providerId": { "type": "string" },
+        "mode": { "type": "string" },
+        "aspectRatio": { "type": "string" },
+        "resolution": { "type": "string" },
+        "durationSec": { "type": "number" },
+        "status": { "type": "string", "enum": ["Draft", "Preparing", "Queued", "Generating", "Processing", "Completed", "Failed", "Cancelled"] },
+        "cards": { "type": "array" },
+        "assets": { "type": "array" },
+        "assistantMessages": { "type": "array" },
+        "chatTabs": { "type": "array" },
+        "activeChatTabId": { "type": "string" },
+        "activeSkillIds": { "type": "array", "items": { "type": "string" } },
+        "activeJobIds": { "type": "array" },
+        "finalVideoUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "canvasViewport": { "type": "object" },
+        "workspaceLayout": { "type": "object" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "userId", "title", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/connections/{connectorId}": {
+      "schema": "UserConnection",
+      "description": "Per-account external and workspace service connections"
+    },
+    "/users/{userId}/video_projects/{projectId}": {
+      "schema": "VideoProject",
+      "description": "User Video Studio workspace projects and canvas layout"
+    },
+    "/users/{userId}/general_assistant_chats/{chatId}": {
+      "schema": "ChatSession",
+      "description": "General assistant chat sessions"
+    },
+    "/users/{userId}/code_assistant_chats/{chatId}": {
+      "schema": "ChatSession",
+      "description": "Coding assistant chat sessions"
+    },
+    "/users/{userId}/general_assistant_chats/{chatId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Messages in general chat"
+    },
+    "/users/{userId}/code_assistant_chats/{chatId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Messages in coding chat"
+    },
+    "/users/{userId}/research_assistant_chats/{chatId}": {
+      "schema": "ChatSession",
+      "description": "Research assistant chat sessions"
+    },
+    "/users/{userId}/research_assistant_chats/{chatId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Messages in research chat"
+    },
+    "/users/{userId}/creative_writer_chats/{chatId}": {
+      "schema": "ChatSession",
+      "description": "Creative writing chat sessions"
+    },
+    "/users/{userId}/creative_writer_chats/{chatId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Messages in creative writing chat"
+    },
+    "/users/{userId}/profile/settings": {
+      "schema": "UserProfile",
+      "description": "User profile settings and AI customization data"
+    },
+    "/users/{userId}/memory/{docId}": {
+      "schema": "UserProfile",
+      "description": "Per-user long-term personalization memory context"
+    },
+    "/users/{userId}/uploads/{uploadId}": {
+      "schema": "UploadMetadata",
+      "description": "History of uploaded files"
+    },
+    "/users/{userId}/generated_images/{imageId}": {
+      "schema": "GeneratedImage",
+      "description": "Persistent generated images metadata"
+    },
+    "/users/{userId}/gallery/{imageId}": {
+      "schema": "GeneratedImage",
+      "description": "User gallery image records"
+    }
+  }
+}

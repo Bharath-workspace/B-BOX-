@@ -1,0 +1,63 @@
+542:          <div className="flex flex-col items-center gap-6 animate-in fade-in zoom-in duration-700">
+544:             <div className="flex flex-col items-center gap-2">
+545:               <div className="h-1.5 w-32 bg-blue-50 rounded-full overflow-hidden">
+546:                 <div className="h-full bg-blue-500 w-full" />
+571:          <div className="flex flex-col items-center gap-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
+605:          <div className="flex-1 flex flex-col h-full">
+606:            <div className={`absolute top-6 left-6 transition-all duration-300 ${isSidebarOpen ? 'z-30 opacity-0 pointer-events-none' : 'z-50 opacity-100'}`}>
+619:              <div className={`absolute top-6 right-6 transition-all duration-300 ${isSidebarOpen ? 'z-30 opacity-0 pointer-events-none' : 'z-50 opacity-100'}`}>
+630:            <div className={`flex-1 overflow-y-auto ${skillMode === SkillMode.CODING ? '' : 'pt-4 pb-4 items-center'} flex flex-col`}>
+632:                 <div className={`sticky top-0 ${isSidebarOpen ? 'z-30' : 'z-40'} bg-[#050a1f]/95 backdrop-blur-xl pt-8 pb-6 px-4 sm:px-8 border-b border-blue-900/20 w-full mb-8 transition-all duration-300`}>
+633:                   <div className="pl-16 sm:pl-20 flex items-center gap-4">
+642:                 <div className="sticky top-0 z-40 bg-white/80 backdrop-blur-md pt-6 pb-4 px-12 border-b border-slate-50 w-full mb-8 flex items-center gap-3">
+680:                   <div className="w-full max-w-4xl px-12 flex flex-col justify-center items-center mt-16 text-center">
+681:                      <div className="mb-8 flex flex-col items-center gap-6">
+690:                 <div className={`w-full ${skillMode === SkillMode.CODING ? 'max-w-full px-6 sm:px-12 pt-8 pb-16' : 'max-w-7xl px-12 pt-16'} mx-auto space-y-16`}>
+692:                     <div key={msg.id} className="w-full flex flex-col">
+694:                          <div className="flex justify-end mb-4">
+695:                             <div className={`max-w-[85%] px-8 py-6 ${theme === 'dark' ? 'bg-[#1a1a1a] text-white border border-slate-800' : skillMode === SkillMode.CODING ? 'bg-blue-900/30 text-white border border-blue-900/20' : 'bg-slate-100 text-slate-800'} rounded-[28px] text-[18px] tracking-wide flex flex-col gap-4 shadow-sm`}>
+697:                                    <div className="flex flex-wrap gap-3">
+708:                                                <div key={i} className="px-4 py-2 bg-white/50 rounded-xl text-sm font-bold border border-slate-200">{att.type.toUpperCase()} File</div>
+713:                                <div>{msg.content}</div>
+717:                          <div className="w-full flex flex-col gap-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
+718:                             <div className="flex items-center gap-3">
+723:                             <div className={`text-[20px] leading-relaxed ${theme === 'dark' ? 'text-slate-200' : skillMode === SkillMode.CODING ? 'text-slate-200' : 'text-slate-800'} w-full whitespace-pre-wrap tracking-wide`}>
+727:                                  <div className="mt-4">
+738:                                  <div className="mt-8 mb-4 w-full flex justify-start">
+749:                                  <div className={`mt-8 pt-8 border-t ${theme === 'dark' ? 'border-slate-800' : 'border-slate-50'} flex flex-wrap gap-4`}>
+762:                               <div className={`mt-4 flex items-center gap-5 border-t ${theme === 'dark' ? 'border-slate-800' : 'border-slate-50'} pt-4`}>
+770:                                   {activeSpeechId === msg.id && <div className="flex gap-0.5 items-center ml-1"><div className="w-0.5 h-2.5 bg-blue-600 animate-[bounce_0.6s_infinite]" /><div className="w-0.5 h-3.5 bg-blue-600 animate-[bounce_0.6s_infinite_0.1s]" /><div className="w-0.5 h-2.5 bg-blue-600 animate-[bounce_0.6s_infinite_0.2s]" /></div>}
+776:                                 <div className="relative share-menu">
+782:                                     <div className={`absolute bottom-12 left-0 ${theme === 'dark' ? 'bg-[#1a1a1a] border-slate-800' : 'bg-white border-slate-100'} rounded-2xl shadow-2xl p-2.5 z-10 min-w-[200px] animate-in slide-in-from-bottom-2`}>
+796:                   <div ref={messagesEndRef} />
+802:              <div className={`w-full flex flex-col items-center ${theme === 'dark' ? 'bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/95 to-transparent border-slate-800' : skillMode === SkillMode.CODING ? 'bg-gradient-to-t from-[#050a1f] via-[#050a1f]/95 to-transparent border-blue-900/20' : 'bg-gradient-to-t from-white via-white/95 to-transparent border-slate-50'} pb-6 pt-4 border-t transition-colors duration-300`}>
+803:                  <div className="w-full max-w-4xl px-4 sm:px-8 relative">
+804:                      <div className="relative rounded-2xl p-[1.5px] transition-all duration-500 group/input overflow-hidden">
+806:                          <div className="absolute top-1/2 left-1/2 w-[200%] h-[200%] bg-[conic-gradient(from_0deg,transparent_0%,#3b82f6_10%,#ffffff_20%,#3b82f6_30%,transparent_40%)] animate-border-glow blur-xl opacity-0 group-focus-within/input:opacity-100 transition-opacity duration-500 pointer-events-none z-0" />
+808:                          <div className={`relative z-10 ${theme === 'dark' ? 'bg-[#1a1a1a] hover:bg-[#242424] focus-within:bg-[#242424]' : skillMode === SkillMode.CODING ? 'bg-[#0f172a] hover:bg-[#1e293b] focus-within:bg-[#1e293b]' : 'bg-[#F0F4F9] hover:bg-[#E8EDF4] focus-within:bg-[#E8EDF4]'} rounded-2xl p-2 sm:p-3 transition-all duration-500 shadow-sm flex flex-col`}>
+810:                                <div className="flex flex-wrap gap-3 mb-4 px-4 pt-2">
+812:                                        <div key={idx} className="relative group">
+813:                                            <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-white shadow-md transition-transform hover:scale-105">
+817:                                                    <div className="w-full h-full bg-slate-50 flex flex-col items-center justify-center text-[11px] font-black text-slate-400 uppercase">
+830:                                <div className="flex flex-col gap-3 p-2">
+839:                                    <div className="flex justify-end gap-3">
+866:                                    <div className="flex items-center justify-between flex-wrap gap-y-2 mt-2 pt-2">
+867:                                        <div className="flex items-center gap-1 sm:gap-2 px-1">
+868:                                            <div className="relative" ref={attachMenuRef}>
+873:                                                    <div className={`absolute bottom-14 left-0 ${theme === 'dark' ? 'bg-[#1a1a1a] border-slate-800' : 'bg-white border-slate-100'} rounded-[28px] shadow-[0_16px_48px_rgba(0,0,0,0.18)] border p-2.5 min-w-[200px] z-50 animate-in fade-in slide-in-from-bottom-4`}>
+874:                                                        <div className="px-4 py-2 mb-1">
+880:                                                            <div className={`w-9 h-9 rounded-xl ${theme === 'dark' ? 'bg-blue-900/30' : 'bg-blue-100/50'} flex items-center justify-center group-hover:bg-blue-500 transition-colors`}>
+887:                                                        <div className="relative">
+889:                                                                <div className={`w-9 h-9 rounded-xl ${theme === 'dark' ? 'bg-blue-900/30' : 'bg-blue-100/50'} flex items-center justify-center group-hover:bg-blue-500 transition-colors`}>
+895:                                                                <div className={`absolute left-full ml-3 top-1/2 -translate-y-1/2 ${theme === 'dark' ? 'bg-slate-900 text-slate-100' : 'bg-slate-800 text-white'} text-[13px] font-bold px-4 py-2 rounded-xl shadow-2xl whitespace-nowrap z-[60] animate-in fade-in slide-in-from-left-2`}>
+897:                                                                    <div className={`absolute right-full top-1/2 -translate-y-1/2 border-[6px] border-transparent ${theme === 'dark' ? 'border-r-slate-900' : 'border-r-slate-800'}`} />
+905:                                                                <div className={`w-9 h-9 rounded-xl ${theme === 'dark' ? 'bg-blue-900/30' : 'bg-blue-100/50'} flex items-center justify-center group-hover:bg-blue-500 transition-colors`}>
+927:                                        <div className="flex items-center gap-1 sm:gap-3">
+935:                                        <div className="flex items-center gap-1 sm:gap-3">
+954:                        <div className="grid grid-cols-2 gap-3 mt-6 max-w-2xl mx-auto px-4">
+968:              <div 
+984:                <div ref={toolsMenuRef} className={`absolute bottom-36 left-1/2 -translate-x-1/2 w-full max-w-sm ${theme === 'dark' ? 'bg-[#1a1a1a] border-slate-800' : skillMode === SkillMode.CODING ? 'bg-[#1e293b] border-blue-900/30' : 'bg-white border-slate-100'} rounded-[32px] shadow-[0_24px_64px_rgba(0,0,0,0.2)] border p-5 z-50 animate-in zoom-in-95 duration-200`}>
+985:                    <div className="flex items-center justify-between mb-4 px-1">
+995:                    <div className="grid grid-cols-1 gap-1.5">
+1002:                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center p-2 shadow-sm border transition-all ${theme === 'dark' ? 'bg-slate-800 border-slate-700 group-hover:bg-slate-700 group-hover:border-blue-900' : skillMode === SkillMode.CODING ? 'bg-blue-900/20 border-blue-900/10 group-hover:bg-white group-hover:border-blue-100' : 'bg-slate-50 border-slate-100 group-hover:bg-white group-hover:border-blue-100'}`}>
+1005:                                <div className="flex-1 text-left">

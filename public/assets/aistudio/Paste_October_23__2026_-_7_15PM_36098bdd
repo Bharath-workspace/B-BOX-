@@ -1,0 +1,1095 @@
+# B-BOX AI — GALLERY EXPERIENCE + INTERACTIVE UI RENDERING REPAIR
+## Production Implementation Specification: Responsive Gallery, Visual Memory Search, Style Templates, Image Composer, and Actual Interactive UI Rendering
+
+## IMPORTANT IMPLEMENTATION INSTRUCTIONS
+
+Implement the following two major tasks within the existing B-Box AI application:
+
+**Task A:** Build a complete, premium-quality Gallery interface for saved images, with an intelligent visual search system, reusable image-style templates, a responsive image grid, contextual download controls, and a permanently accessible image-generation composer.
+
+**Task B:** Diagnose and repair the recently introduced Interactive UI feature. Currently, when a user requests an interactive UI, B-Box sometimes produces a blank response or returns raw HTML code instead of displaying the actual interactive experience. The system must render the generated experience inside the conversation automatically, without asking the user to copy and paste code.
+
+Both tasks are mandatory. Do not implement only the visual appearance while leaving the functionality incomplete.
+
+Before changing the code, inspect the actual project architecture, current components, application state, model request pipeline, rendering system, Firebase integration, image-generation flow, responsive styling, and recent Interactive UI implementation.
+
+Do not assume that a component, API, dependency, or rendering capability exists until it has been verified in the project.
+
+Create an implementation plan first, then implement, test, and report the results. Preserve existing functionality and avoid unrelated redesigns.
+
+---
+
+# TASK A — BUILD THE B-BOX GALLERY INTERFACE
+
+## 1. PURPOSE AND DESIGN DIRECTION
+
+Create a dedicated Gallery screen inside B-Box AI for browsing, searching, exploring, and reusing images previously generated or saved by the user.
+
+The Gallery must feel like a natural part of B-Box AI, not a separate website or an unrelated dashboard.
+
+Use the existing B-Box visual identity:
+- Clean white and light-blue surfaces.
+- Refined blue accents.
+- Modern Google Sans-style typography where the font is available and its usage is compatible with the project.
+- Premium spacing and carefully aligned elements.
+- Subtle gradients where appropriate.
+- Rounded controls with restrained corner radii.
+- Soft shadows only where they improve hierarchy.
+- Clear, consistent iconography.
+- Smooth transitions and responsive interactions.
+- Excellent visual clarity without unnecessary decorative boxes.
+
+Do not directly copy another AI product's proprietary interface. Develop a cohesive B-Box design.
+
+Support both light and dark themes using the existing theme system. Never force a white background in dark mode.
+
+The Gallery is a dedicated application screen, not a popup, modal, or temporary overlay.
+
+## 2. TOP HEADER AND NAVIGATION
+
+Create a clean header across the top of the Gallery.
+
+### Top-left corner: Menu button
+
+Reuse the existing B-Box navigation/menu button from other screens.
+
+Requirements:
+- Position it at the upper-left corner.
+- Match the existing size, shape, color, spacing, and interaction behaviour.
+- Open the existing navigation menu when clicked.
+- Do not invent a new navigation system or show an unnecessary expanded sidebar permanently.
+- Keep the menu button visible and usable at desktop and mobile sizes.
+
+### Main heading: Gallery
+
+Display the heading **Gallery** prominently beneath or alongside the menu button, following the existing B-Box header layout.
+
+Use the application's Google Sans-style typography where available, with a clear, confident heading size and appropriate weight.
+
+Maintain sufficient spacing between the heading, search field, and other controls.
+
+### Top-right corner: Image/Video segmented switch
+
+Create two connected icon-only buttons forming one segmented control.
+
+Left segment:
+- Image/picture icon.
+- Represents the Images section.
+
+Right segment:
+- Video/video-camera icon.
+- Represents the Videos section.
+
+Requirements:
+- Use clear, recognizable icons.
+- Include accessible labels and tooltips.
+- Visually distinguish the active segment with the existing B-Box blue accent.
+- Keep the two segments visually connected.
+- Ensure the inactive segment remains readable.
+- Support keyboard navigation and visible focus states.
+- Provide a clear selected state without relying only on color.
+
+The Images section is the active and fully implemented section for this task.
+
+The Videos section is future functionality because video generation has not yet been implemented.
+
+For now, clicking Videos may open a clean, intentional placeholder explaining that video creation and saved-video browsing are coming later. Do not show fake video files, fabricated saved videos, or a nonfunctional video grid.
+
+Keep the switch functional and architecturally ready for a future video-gallery implementation, without building the actual video-generation system now.
+
+## 3. RESPONSIVE GALLERY SEARCH BAR
+
+Place a prominent, long, horizontal search field in the upper portion of the Gallery.
+
+The search bar should occupy most of the available content width while leaving appropriate room for surrounding controls.
+
+Do not put another unnecessary search field in the top-right header. The main search field described here is the Gallery's primary search control.
+
+Visual requirements:
+- Rounded rectangular shape.
+- Subtle blue-tinted surface or restrained border.
+- Search icon at the beginning.
+- Clear placeholder text such as **Search your images...**
+- A clear or reset control when a query has been entered.
+- Responsive width.
+- Comfortable text-entry space.
+- Keyboard-accessible interaction.
+- Clear loading, result, empty, and error states.
+
+The search field must search the user's saved images, not the public internet unless a separate, explicitly supported external-search feature is introduced later.
+
+### Search behaviour
+
+Support natural-language and multi-term searches.
+
+Example:
+A user has saved several images related to a Land Rover Defender showroom in Mysuru.
+
+Queries may include:
+- Defender
+- Mysuru
+- Showroom
+- Defender Mysuru
+- Defender showroom
+- Defender showroom Mysuru
+
+The Gallery should find and rank all relevant images, including images whose generated filenames do not contain these terms.
+
+Another example:
+A user has saved images featuring an INOX theatre, a Jailer 2-inspired imagined poster, and a cinema scene.
+
+Queries may include:
+- INOX
+- Jailer 2
+- INOX Jailer 2
+- Cinema
+- Theatre
+
+The system should rank images using their actual visual and semantic relevance, rather than relying only on filenames.
+
+### Multi-term search and ranking
+
+Implement a search pipeline that can combine:
+1. Image visual descriptions.
+2. Recognized objects, places, subjects, and scene details.
+3. Relevant user prompts and conversation context.
+4. Available image titles and filenames.
+5. User-provided tags or metadata.
+6. Text extracted from images when appropriate and supported.
+7. Image-generation timestamps.
+8. Semantic similarity between the query and indexed image information.
+
+Use a suitable combination of exact matching, token matching, and semantic retrieval.
+
+When a query contains multiple meaningful terms, prefer images that match the combined intent over images matching only one generic term.
+
+For example, a query for "Defender showroom Mysuru" should rank an image depicting a Defender showroom in Mysuru above an unrelated Defender image or a generic showroom.
+
+However, do not require every query term to be present in the stored description. Handle synonyms, paraphrases, and incomplete queries intelligently.
+
+### Return all relevant results
+
+Do not arbitrarily limit the search to one image.
+
+Return all sufficiently relevant matches, ordered by relevance. Support pagination or progressive loading for large collections.
+
+If only two or three relevant images exist, show all of them.
+
+If several images match, show the strongest matches first while allowing the user to explore the remaining relevant results.
+
+Do not display unrelated images merely to fill empty space.
+
+### Search implementation
+
+First inspect the current image storage and metadata system.
+
+If image descriptions or semantic metadata are missing, implement a practical indexing workflow compatible with the existing application.
+
+For new images:
+- Capture the user's original prompt and relevant generation metadata where available.
+- Generate a concise visual description of the image using an appropriate supported vision-capable model or existing image-understanding service.
+- Extract useful subjects, objects, settings, activities, styles, and other relevant details.
+- Store a searchable representation alongside the existing image record.
+- Record the description's indexing status and handle failures.
+- Make the index available to Gallery search after it is successfully saved.
+
+For existing saved images:
+- Provide a controlled backfill or lazy-indexing strategy.
+- Prioritize images that are likely to be searched or recently viewed.
+- Avoid processing the entire library repeatedly on every Gallery visit.
+- Do not block the Gallery from opening while indexing runs.
+- Display existing images even if their semantic descriptions have not yet been generated.
+- Provide a fallback search using filenames, prompts, tags, and available metadata.
+
+Use existing application infrastructure and model integrations wherever possible. Do not introduce unnecessary new model providers, API keys, databases, or Firebase projects.
+
+Do not claim that B-Box has permanently memorized an image if its visual description was never successfully generated or persisted.
+
+### Search performance
+
+- Debounce rapidly changing text input.
+- Avoid running an expensive vision-model request on every keystroke.
+- Reuse stored image descriptions and embeddings where appropriate.
+- Avoid unnecessary repeated downloads of image files.
+- Cancel or disregard stale search requests.
+- Keep the Gallery usable while search results update.
+- Provide a clear empty state if nothing relevant is found.
+- Show a useful error state if search fails.
+
+If semantic indexing is unavailable, search must still function using the available metadata.
+
+## 4. IMAGE STYLE TEMPLATE SECTION
+
+Directly beneath the Gallery search bar, create a horizontal section for suggested image styles and reusable creative templates.
+
+This section should occupy the upper part of the Gallery, before the saved-image collection.
+
+The purpose is to let users quickly select an image style and begin creating an image in General Assistant mode.
+
+### Section heading
+
+Use a clear heading such as:
+
+**Explore image styles**
+
+Optionally add a short, subtle supporting line, such as:
+
+"Choose a style to start creating."
+
+Keep the section compact enough that the saved-image grid remains the main content area.
+
+### Template presentation
+
+Create a horizontally scrollable row or responsive collection of visually appealing template cards.
+
+Each template should contain:
+- A relevant reference thumbnail.
+- A concise style name.
+- A short, optional descriptive label.
+- A subtle hover or press interaction.
+- A clear clickable area.
+
+The reference images should genuinely demonstrate the selected style. Avoid random decorative nature photos unrelated to the template's purpose.
+
+Use available licensed, permitted, or internally generated reference assets. Do not assume external image URLs are valid, and do not make the Gallery dependent on fragile remote images.
+
+If an asset is unavailable, display a polished fallback rather than a broken thumbnail.
+
+### Suggested template categories
+
+Create a useful initial collection including:
+
+1. Paper Art
+2. Studio Ghibli-inspired aesthetic
+3. Realistic Photography
+4. Sketch Art
+5. Cartoon Style
+6. Cinematic Poster
+7. Watercolor Painting
+8. 3D Illustration
+9. Anime-inspired Art
+10. Minimalist Design
+11. Vintage Film
+12. Fantasy Art
+
+These are examples of styles, not a requirement to create twelve equally large cards on every screen. Prioritize a clean initial row and allow horizontal exploration or a responsive continuation.
+
+Use descriptive labels that communicate the intended appearance. For named studio or franchise-inspired styles, describe the visual characteristics rather than claiming affiliation or presenting the reference as official material.
+
+### Template selection behaviour
+
+When the user selects a template:
+
+1. Navigate to or activate the existing General Assistant interface.
+2. Pre-fill the existing message composer with a useful, editable prompt for the selected style.
+3. Preserve the selected template's reference image or reference asset as a separate attachment when supported.
+4. Clearly distinguish a style reference from an image the user wants edited.
+5. Allow the user to add their own image through the normal attachment workflow.
+6. Allow the user to modify the prompt before submitting it.
+7. Do not automatically send the prompt unless the existing user experience explicitly supports that behaviour and the user has agreed to it.
+
+For example, selecting Paper Art may pre-fill:
+
+"Create an image using a detailed paper-art aesthetic, with layered paper textures, carefully cut shapes, soft shadows, rich visual depth, and a polished composition. Apply this style to the subject I describe."
+
+Selecting Realistic Photography may pre-fill:
+
+"Create a highly realistic photographic image with natural lighting, believable materials, detailed textures, realistic perspective, and a carefully composed scene."
+
+Generate appropriate prompts for other styles as well.
+
+Do not use one identical generic prompt for every template.
+
+### Reference attachment integrity
+
+Use the existing supported image-generation and attachment pipeline.
+
+If the selected template includes a reference image, pass it through the correct reference-image mechanism when supported.
+
+Do not simply paste a remote URL into the prompt and assume the model will see the image.
+
+Do not silently discard the reference when the user adds their own image.
+
+When multiple images are attached, preserve their roles and ordering so the model can distinguish style references from source images when the underlying system supports those distinctions.
+
+If the current image-generation provider cannot accept a particular reference combination, communicate the limitation appropriately and provide the best supported alternative.
+
+## 5. SAVED IMAGE COLLECTION
+
+Below the style-template section, display the saved images belonging to the user.
+
+### Section heading
+
+Use a clear heading such as:
+
+**Saved images**
+
+The heading should be visually prominent enough to separate the collection from the template section, without dominating the screen.
+
+If useful, show a small count of saved images based on actual stored records.
+
+Do not display fabricated counts.
+
+### Image grid
+
+Use a responsive, visually balanced image grid.
+
+Requirements:
+- Desktop: use the available width efficiently, with multiple columns.
+- Tablet: adapt the number and size of columns to the viewport.
+- Mobile: use a comfortable compact grid with readable thumbnails and touch-friendly controls.
+- Preserve each image's original aspect ratio when appropriate.
+- Use consistent gaps and alignment.
+- Avoid stretching images.
+- Use lazy loading and optimized thumbnails where supported.
+- Display a stable placeholder while an image loads.
+- Handle missing or inaccessible images gracefully.
+- Avoid unnecessary card borders and heavy shadows.
+- Do not allow image cards to overlap.
+- Keep scrolling smooth and predictable.
+
+Use the existing saved-image records and storage locations. Do not substitute demo images for real user content.
+
+### Ordering
+
+The requested default ordering is newest first.
+
+Display the most recently saved image at the beginning of the collection, with older images appearing further down as the user scrolls.
+
+Sort using a reliable saved or created timestamp. Do not depend on filenames or arbitrary database document ordering.
+
+If a timestamp is missing, handle that record safely and use an explicit, deterministic fallback ordering.
+
+If search is active, relevance ranking takes priority over the default chronological order, with a deterministic secondary ordering such as newest first.
+
+When the search is cleared, restore the newest-first collection order.
+
+### Hover behaviour on desktop
+
+When the cursor moves over an image:
+- Slightly scale up the image or apply another subtle visual response.
+- Use a smooth transition.
+- Keep the image inside its layout bounds.
+- Avoid causing neighbouring images to jump or reflow.
+- Make the clickable nature of the image apparent.
+
+The effect should be restrained and premium, not exaggerated.
+
+### Touch behaviour on mobile
+
+Do not rely on hover for essential actions.
+
+On touch devices:
+- Provide a visible, accessible way to open image actions.
+- Consider a small contextual menu button or show actions when the user taps or selects an image.
+- Prevent a download control from interfering with the normal image-opening action.
+- Ensure there are no overlapping controls.
+
+## 6. CONTEXTUAL DOWNLOAD BUTTON
+
+Each saved image must have its own download action.
+
+### Desktop behaviour
+
+The download control should normally remain hidden or visually unobtrusive when the cursor is not over the relevant image.
+
+When the cursor enters a particular image, show a medium-sized, translucent, glass-like action button in a corner of that same image.
+
+Use a refined frosted-glass-inspired treatment where supported:
+- Semi-transparent background.
+- Appropriate contrast against light and dark image content.
+- A subtle blur effect where performant.
+- Clear download icon.
+- Rounded corners.
+- Readable hover and focus states.
+
+Avoid making the button too small to use or too large relative to the image.
+
+The control must appear only on the relevant image, not on every image simultaneously.
+
+### Download action
+
+When clicked, the button should initiate the appropriate image action.
+
+Where supported by the existing application, offer a small contextual menu with useful options such as:
+- Save to device.
+- Copy image.
+
+Only expose an action if it can actually be implemented.
+
+If the current platform or browser cannot support copying the image directly, explain the limitation and provide a download fallback.
+
+Use the actual saved image asset, not a low-resolution thumbnail, whenever the full-resolution asset is available and permitted for download.
+
+Use appropriate filenames and MIME types.
+
+Handle failed downloads, missing files, and permission errors with clear feedback.
+
+Prevent the click from accidentally triggering the image card's open action.
+
+## 7. IMAGE OPENING AND CONTEXTUAL ACTIONS
+
+When a user clicks or taps a saved image, open an appropriate image-detail or preview experience.
+
+Depending on existing application architecture, this may be a lightbox, detail view, or full-screen preview.
+
+Support:
+- High-quality image viewing.
+- Image dimensions or other useful metadata when available.
+- Original prompt where available.
+- Download action.
+- Return to the Gallery.
+- A useful route back to the conversation associated with the image when that relationship exists.
+
+Do not invent metadata that has not been stored.
+
+Ensure keyboard and mobile navigation remain usable.
+
+Avoid losing the user's search query or scroll position when returning from an image preview if this can be supported cleanly.
+
+## 8. PERMANENTLY FIXED IMAGE-GENERATION COMPOSER
+
+Create a compact image-generation composer anchored to the bottom of the Gallery content area.
+
+It should remain accessible while the user scrolls through saved images.
+
+This is not a second full-size chat interface. It is a compact version of the existing B-Box General Assistant composer.
+
+### Position and layout
+
+- Anchor the composer to the bottom of the Gallery's main content region.
+- Respect the application header, navigation menu, safe areas, and viewport boundaries.
+- Use a stable positioning strategy that does not cover important content.
+- Add sufficient bottom padding to the scrollable gallery content.
+- Keep the composer visible while the image grid scrolls behind or above it.
+- On mobile, respect the on-screen keyboard and available vertical space.
+- Avoid overlapping image cards, floating buttons, or navigation controls.
+
+Use the existing application's layout architecture rather than blindly applying `position: fixed` to an element that might cover the entire screen.
+
+### Composer appearance
+
+Use a single, compact, elongated rounded rectangle with a restrained blue accent or subtle neutral surface.
+
+The placeholder text should say:
+
+**Generate your images here...**
+
+The composer must have enough height for comfortable typing without occupying the space of the full General Assistant composer.
+
+### Composer controls
+
+Preserve the relevant controls from the existing General Assistant composer.
+
+Left side:
+- Existing mode-selection control or its appropriate icon.
+- Existing voice/transcription control, if compatible with this compact composer.
+
+Middle:
+- Editable text-entry area.
+- The placeholder text.
+- Appropriate keyboard behaviour.
+
+Right side:
+- Plus/attachment icon.
+- Attachment menu or existing upload flow.
+- Appropriate image-generation submit action, using the existing composer behaviour and controls.
+
+The user specifically wants the attachment control on the right side. Inspect the existing layout and arrange the remaining controls to achieve the requested structure without breaking their behaviour.
+
+Do not introduce duplicate controls that conflict with the original General Assistant composer.
+
+### Functional behaviour
+
+When the user enters a prompt and submits it:
+1. Route the request through the existing General Assistant image-generation workflow.
+2. Preserve the current conversation and image-generation context as required.
+3. Support image attachments through the existing upload mechanism.
+4. Respect the currently selected image-generation mode and model settings.
+5. Show appropriate loading and error feedback.
+6. Ensure the resulting image is saved and appears in the Gallery only when the existing save workflow confirms it has been stored.
+7. Avoid duplicate image-generation requests from repeated clicks or keyboard submission.
+8. Keep the user in the Gallery unless the existing image-generation workflow requires another route.
+
+The compact composer must not bypass existing safety checks, authentication, quota handling, provider selection, or error handling.
+
+If the current image-generation pipeline cannot be invoked safely from this composer, implement a proper integration with the existing pipeline rather than creating a separate, incompatible image-generation implementation.
+
+## 9. EMPTY, LOADING, AND ERROR STATES
+
+Design complete states for the Gallery.
+
+### Empty Gallery
+
+If the user has no saved images, show a friendly, polished empty state.
+
+Include:
+- A suitable illustration or visual placeholder.
+- A concise message such as "Your saved images will appear here."
+- A clear invitation to create the first image.
+- Access to the bottom image-generation composer.
+
+Do not show fake saved images or pretend that the user already has a collection.
+
+### Loading state
+
+Use subtle skeleton thumbnails or another suitable loading representation.
+
+Do not block the entire Gallery while metadata or semantic indexing loads.
+
+### Search with no matches
+
+Display a clear message such as:
+
+"No matching images found."
+
+Allow the user to clear the search and return to the full collection.
+
+### Error state
+
+If image retrieval, metadata indexing, search, or downloads fail:
+- Display a useful, nontechnical message.
+- Provide retry where appropriate.
+- Preserve the rest of the working Gallery.
+- Avoid permanent loading indicators.
+- Do not silently replace real content with demo data.
+
+## 10. RESPONSIVE AND ACCESSIBLE IMPLEMENTATION
+
+The primary design reference is desktop, but the actual implementation must work across desktop, laptop, tablet, and mobile.
+
+### Desktop
+
+- Maintain the specified header arrangement.
+- Keep the Gallery search bar long and visually prominent.
+- Show the template collection horizontally.
+- Use an efficient image grid.
+- Show contextual download controls on hover.
+- Keep the image composer anchored at the bottom of the content area.
+- Avoid unnecessary horizontal scrolling.
+
+### Tablet
+
+- Adapt the number of grid columns.
+- Keep search and templates usable.
+- Adjust spacing and composer width to the actual viewport.
+- Avoid cramped controls.
+
+### Mobile
+
+- Retain the menu button and image/video segmented control without overlap.
+- Use a compact heading and search bar.
+- Allow template cards to scroll horizontally or wrap sensibly.
+- Use a touch-friendly image grid.
+- Replace hover-only actions with accessible tap interactions.
+- Keep the composer usable with the keyboard open.
+- Respect safe-area insets.
+- Avoid controls covering image content or one another.
+- Ensure long filenames, search terms, and labels do not overflow.
+
+Use the existing responsive breakpoints and theme system. Do not build a separate mobile application or duplicate the Gallery implementation unnecessarily.
+
+### Accessibility
+
+- Add accessible labels to icon-only buttons.
+- Support keyboard navigation.
+- Provide visible focus states.
+- Maintain sufficient contrast.
+- Do not use color alone to indicate selection.
+- Respect reduced-motion preferences.
+- Keep touch targets practical.
+- Ensure the Gallery remains usable without hover effects.
+
+## 11. FIREBASE, DATA INTEGRITY, AND STORAGE
+
+Inspect the current Firebase and image-storage architecture before making changes.
+
+Reuse existing user-owned image records, storage paths, metadata, and authorization mechanisms wherever possible.
+
+Requirements:
+- Retrieve only images the current user is authorized to access.
+- Respect existing authentication and ownership rules.
+- Use stable image identifiers.
+- Use reliable timestamps.
+- Persist semantic descriptions and search metadata only through the appropriate existing data layer.
+- Handle incomplete metadata without breaking the Gallery.
+- Avoid repeatedly downloading full-resolution images for thumbnails or search.
+- Use thumbnail generation or existing optimized assets when available.
+- Do not create duplicate records on repeated operations.
+- Avoid destructive database migrations.
+- Do not weaken Firestore rules or storage permissions.
+- Do not expose API keys, private storage credentials, or user tokens.
+- Do not assume that an image is permanently saved if the save operation failed.
+- Do not block normal chat if optional metadata indexing or Gallery search is unavailable.
+
+If schema changes are necessary, explain them, keep them backward-compatible where possible, and implement them deliberately.
+
+## 12. GALLERY ACCEPTANCE TESTS
+
+Verify all of the following:
+
+1. Gallery opens through the existing application navigation.
+2. The menu button matches the existing B-Box navigation.
+3. The Image/Video segmented control has working selection states.
+4. The Images section displays actual saved images.
+5. The Videos section shows an honest future-feature placeholder.
+6. The search bar finds images using filenames and available metadata.
+7. Semantic search works when indexing is available.
+8. Multiple search terms improve relevance.
+9. All sufficiently relevant images can be accessed, not just the first result.
+10. Search does not repeatedly trigger expensive vision-model requests.
+11. The template row displays the intended styles and relevant reference thumbnails.
+12. Selecting a template opens General Assistant with an editable prompt and the supported reference attachment.
+13. The user can add their own image through the existing attachment flow.
+14. Saved images appear newest first by default.
+15. Search results are relevance-ranked, with deterministic secondary ordering.
+16. Desktop hover zoom and contextual download controls work correctly.
+17. Download and copy actions behave correctly or show a supported fallback.
+18. Opening and closing an image preview works without unexpected navigation.
+19. The bottom composer remains accessible during scrolling.
+20. The composer correctly invokes the existing image-generation pipeline.
+21. The Gallery works on desktop, tablet, and mobile.
+22. Light mode and dark mode both work.
+23. Empty, loading, missing-image, and error states are handled.
+24. Firebase failures do not break ordinary assistant chat.
+25. No unrelated functionality is removed or redesigned.
+
+---
+
+# TASK B — FIX INTERACTIVE UI GENERATION AND AUTOMATIC RENDERING
+
+## 13. CURRENT BUG DESCRIPTION
+
+The Interactive UI feature was recently introduced into B-Box AI, but its end-to-end workflow is not functioning correctly.
+
+Observed behaviour:
+- Sometimes a request for an interactive UI produces a blank assistant message.
+- Sometimes B-Box says that it can create an interactive UI but does not produce one.
+- Sometimes it responds with valid HTML code that the user is expected to copy and paste somewhere.
+- The actual interactive experience is not rendered directly inside the conversation.
+
+The user expects B-Box to build and display the working interactive UI automatically.
+
+Treat this as a functional bug, not a request to improve the wording of the model response.
+
+Inspect the actual code and logs to determine the root cause. Do not guess that the model itself is the only problem.
+
+Potential investigation areas include:
+- Model response format and output parsing.
+- Structured-output handling.
+- Markdown and HTML code-fence parsing.
+- Empty assistant message handling.
+- Stream completion and message-finalization logic.
+- Component registry and renderer integration.
+- Response-type classification.
+- Preview initialization.
+- Rendering errors.
+- Async race conditions.
+- Error handling and fallback paths.
+- Conversation persistence and restored message rendering.
+- Mode-specific prompts and response processing.
+- Unsupported output formats.
+- Timeouts and cancellation.
+- Differences between General Assistant and Code Assistant.
+
+These are investigation areas, not established root causes.
+
+## 14. REQUIRED USER EXPERIENCE
+
+When a user says something like:
+- "Make an interactive UI for velocity."
+- "Create an interactive simulation of the solar system."
+- "Build an interactive calculator."
+- "Make this concept interactive."
+- "Show me an interactive diagram."
+- "Create an interactive visualization of this algorithm."
+
+B-Box must attempt to create the requested experience.
+
+The successful response must contain an actual rendered and usable interactive component in the conversation.
+
+It must not merely return:
+
+- Raw HTML.
+- Raw JavaScript.
+- A fenced code block containing the UI.
+- A description of what it could create.
+- A promise that it can create an interactive experience.
+- A blank assistant response.
+- A nonfunctional screenshot or static mockup when a working UI is requested.
+
+Raw code may be shown when the user explicitly asks for source code. However, when the user asks for an interactive UI, rendering the experience is the primary deliverable.
+
+Do not ask the user to copy and paste HTML into another website, developer tool, browser console, or external playground.
+
+## 15. INVESTIGATE AND FIX THE ACTUAL GENERATION PIPELINE
+
+Trace the full workflow from the original user message to the visible assistant response.
+
+Identify:
+1. Where an interactive request is detected.
+2. Which model or service generates the interactive specification or code.
+3. How the model response is received.
+4. How the output is parsed and validated.
+5. How the UI renderer is invoked.
+6. How the rendered experience is attached to the assistant message.
+7. How the completed message is persisted and restored.
+8. How errors and empty responses are handled.
+
+Follow the real execution path in the existing codebase.
+
+If the model generates valid HTML but the application returns it as plain text, repair the missing classification, rendering, or message-integration stage.
+
+If the model generates a structured specification but the renderer is never invoked, repair that connection.
+
+If the response is empty because of parsing, streaming, or asynchronous state issues, correct the relevant logic.
+
+If the output is malformed, validate it and attempt a controlled repair where appropriate.
+
+Do not simply add more instructions to the model prompt and assume the bug is fixed.
+
+Do not replace the existing Gemini chat architecture unnecessarily.
+
+## 16. AUTOMATIC RENDERING OF GENERATED HTML
+
+If the existing Interactive UI implementation uses HTML as its output format, integrate that output with a proper preview renderer.
+
+The desired flow is:
+
+User request → model generation → response collection → format detection → validation → safe rendering → interactive preview → completion state.
+
+The renderer must automatically receive the generated content and display the resulting UI within the existing B-Box conversation.
+
+The user must not have to copy and paste the code.
+
+### Output-format handling
+
+Inspect which formats the existing implementation supports, including structured component specifications, HTML, or other explicitly supported formats.
+
+Create reliable format detection and dispatch so the correct renderer is selected.
+
+If HTML is supported:
+- Extract the actual HTML content reliably, including when the model wraps it in a code fence.
+- Handle supported document structures consistently.
+- Reject or repair incomplete output.
+- Render it through the designated isolated preview mechanism.
+- Do not accidentally display the entire HTML document as ordinary prose.
+- Do not strip essential content through overly aggressive parsing.
+- Preserve the source code separately only if needed for editing, debugging, or an explicit code-view feature.
+
+If a structured specification is supported, pass it to the schema validator and component renderer.
+
+If the output is plain explanatory text rather than an interactive specification, do not blindly interpret arbitrary text as executable HTML.
+
+Use an explicit response type or equivalent reliable classification mechanism.
+
+### HTML execution and security
+
+Do not execute untrusted generated HTML or JavaScript directly inside the main application context.
+
+Inspect and reuse an existing safe preview framework if available. Otherwise, implement an appropriately sandboxed rendering environment.
+
+At minimum:
+- Isolate preview execution from the parent application.
+- Do not expose API keys, Firebase credentials, authentication tokens, or privileged application state.
+- Restrict access to parent-window APIs and application internals.
+- Do not allow preview code to modify the parent conversation or invoke privileged host actions.
+- Apply restrictive content security and network policies where supported.
+- Validate and sanitize content appropriately.
+- Handle external resources safely.
+- Provide resource and execution limits.
+- Ensure that closing or replacing a preview cleans up its resources.
+- Do not weaken the application's security to make rendering easier.
+
+Choose the smallest secure implementation compatible with the actual architecture.
+
+## 17. BLANK RESPONSE PREVENTION
+
+Blank assistant messages are a critical defect.
+
+Inspect every point where a response can be:
+- Received.
+- Streamed.
+- Parsed.
+- Converted to a message.
+- Rendered.
+- Persisted.
+- Restored from conversation history.
+
+Ensure that a response is not silently lost because its text body is empty while its interactive content is stored in a separate field.
+
+If the application supports assistant messages containing interactive content without ordinary text, ensure the message renderer treats those as valid, non-empty messages.
+
+Do not render a blank bubble merely because the response contains a UI payload instead of normal prose.
+
+If generation fails or produces no usable output:
+- Display a clear, concise error message.
+- Offer a retry where appropriate.
+- Preserve the original user request.
+- Avoid infinite loading indicators.
+- Do not claim that an interactive UI was created when it was not.
+- Avoid automatically retrying expensive model requests indefinitely.
+
+Distinguish between:
+1. A valid interactive response with no additional prose.
+2. A valid interactive response with explanatory text.
+3. A genuinely empty or failed model response.
+
+Handle each case correctly.
+
+## 18. STREAMING, LOADING, AND COMPLETION
+
+Use a reliable lifecycle for interactive requests.
+
+Suggested states:
+- Request received.
+- Planning.
+- Generating.
+- Validating.
+- Rendering.
+- Initializing interactions.
+- Completed.
+- Failed.
+- Cancelled.
+- Timed out.
+
+Use truthful progress indicators. If exact progress cannot be measured, show the current stage rather than fabricating a percentage.
+
+Do not leave an assistant message permanently loading because the text response is empty while the UI payload is still processing.
+
+Where feasible, display the preview as soon as a valid, safely renderable experience is ready. Do not expose incomplete or unsafe content simply to render something sooner.
+
+Ensure that:
+- The loading state ends on success.
+- The loading state ends on failure.
+- A timeout produces a recoverable state.
+- A late response cannot overwrite a newer conversation turn.
+- Retrying does not create duplicate UI components.
+- Cancelling a request stops or disregards stale rendering work.
+- The application remains responsive throughout the workflow.
+
+## 19. INTERACTIVE BEHAVIOUR MUST ACTUALLY WORK
+
+Rendering HTML alone is not enough.
+
+Test the completed interactive experience.
+
+Verify that:
+- Buttons respond correctly.
+- Sliders and input fields update state.
+- Calculations and displayed values update as expected.
+- Tabs and panels behave correctly.
+- Charts and diagrams update when applicable.
+- Reset controls work.
+- Controls remain usable on mobile.
+- Keyboard interactions work where appropriate.
+- No controls are obscured by overlays.
+- The experience remains usable after repeated interactions.
+- Runtime errors do not crash the parent chat.
+
+If the model generates an attractive but nonfunctional UI, classify it as incomplete and use a controlled repair or fallback strategy.
+
+Do not claim that every arbitrary code output is fully interactive without actually validating the experience.
+
+## 20. RESPONSE EXPLANATION AND SOURCE CODE
+
+When the user requests an interactive experience, the rendered UI should be the primary deliverable.
+
+Where useful, include a concise explanation below the preview describing:
+- What the interactive experience demonstrates.
+- How to use the controls.
+- What the results mean.
+- Important assumptions or limitations.
+
+Do not overwhelm the user with raw source code by default.
+
+If the user explicitly asks to see the HTML or source code, provide the code through the existing code-view or source-display mechanism without replacing the rendered preview.
+
+If both source code and preview are available, keep them logically separate.
+
+## 21. GENERAL ASSISTANT AND CODE ASSISTANT INTEGRATION
+
+The Interactive UI feature must work in both:
+- General Assistant mode.
+- Code Assistant mode.
+
+Preserve the correct behaviour of each mode.
+
+General Assistant should prioritize useful interactive explanations, simulations, diagrams, calculators, and visual demonstrations.
+
+Code Assistant should support appropriate programming demonstrations, algorithm visualizations, component previews, and code-related interactive experiences.
+
+Use the existing model and mode-selection logic.
+
+Do not assume that every response from Code Assistant should become an interactive UI. Render an interactive experience when the user requests one or when the existing, intentional suitability logic selects that output.
+
+Normal text and source-code requests must continue working as before.
+
+## 22. CONVERSATION HISTORY AND PERSISTENCE
+
+Inspect the existing message schema and conversation-history renderer.
+
+Where supported by the current architecture:
+- Persist the interactive payload or a compatible representation with the correct assistant message.
+- Associate it with a stable message identifier.
+- Restore it when reopening the conversation.
+- Avoid generating a second copy when restoring a completed experience.
+- Keep explanatory text and the interactive payload correctly associated.
+- Handle older messages that do not contain interactive content.
+- Handle deleted conversations and stale requests safely.
+- Do not let delayed persistence recreate deleted messages.
+
+If Firebase is unavailable, show an appropriate error or supported fallback without breaking ordinary chat.
+
+Do not invent persistence success or introduce unnecessary database migrations.
+
+## 23. INTERACTIVE UI ACCEPTANCE TESTS
+
+Run these tests against the actual application:
+
+1. Ask General Assistant to create a simple interactive calculator.
+2. Verify that a working calculator appears in the conversation.
+3. Verify that the response is not only raw HTML.
+4. Verify that the user does not need to copy or paste code.
+5. Change values and verify that results update.
+6. Request an interactive scientific or educational diagram.
+7. Verify that the generated experience is rendered correctly.
+8. Ask Code Assistant to build an interactive algorithm demonstration.
+9. Verify that the output is rendered in a safe preview.
+10. Test a response wrapped in an HTML code fence if that format is supported.
+11. Test malformed or incomplete generated HTML.
+12. Test an empty model response.
+13. Test a rendering error.
+14. Test cancellation, timeout, and retry.
+15. Verify that blank assistant bubbles are not created.
+16. Verify that valid interactive-only responses are treated as valid messages.
+17. Verify that normal text-only responses still work.
+18. Verify that explicit source-code requests still return source code appropriately.
+19. Verify mobile and desktop layouts.
+20. Reload a conversation and verify that persisted interactive content is restored where supported.
+21. Verify that the Interactive UI feature does not break normal chat, image generation, or existing application modes.
+
+Record actual test results. Do not claim success without evidence.
+
+---
+
+# SHARED IMPLEMENTATION REQUIREMENTS
+
+## 24. COMPONENT ARCHITECTURE
+
+Keep the Gallery and Interactive UI rendering implementations modular.
+
+Use the existing application structure and naming conventions.
+
+Prefer clear responsibilities, such as:
+- Gallery screen and layout.
+- Image/video segmented control.
+- Gallery search and ranking.
+- Image-style template collection.
+- Saved-image grid.
+- Image detail and download actions.
+- Compact image-generation composer.
+- Interactive request handling.
+- Interactive response parsing and validation.
+- Safe preview rendering.
+- Interactive lifecycle and error handling.
+
+These are suggested logical responsibilities, not mandatory filenames. Reuse existing components where appropriate instead of creating duplicates.
+
+Avoid giant components that combine the entire Gallery, search engine, model pipeline, and preview renderer into one unmaintainable implementation.
+
+## 25. PRESERVE EXISTING FUNCTIONALITY
+
+Do not unnecessarily modify:
+- Authentication.
+- User identity.
+- Existing Firebase project configuration.
+- Firestore security rules.
+- Existing conversation-history behaviour.
+- Normal Gemini request-response handling.
+- Model configuration.
+- System instructions.
+- Thinking Capacity controls.
+- Quota management.
+- Existing fallback behaviour.
+- Existing image-generation provider configuration.
+- Existing image-generation modes.
+- Existing upload and attachment mechanisms.
+- Existing navigation and menu behaviour.
+- Existing responsive theme settings.
+
+If a change is genuinely necessary, explain why, isolate its impact, and verify it.
+
+Do not redesign the Gallery again after implementation unless the user explicitly requests another design revision.
+
+Do not add the future 3D Models feature or actual video generation in this task.
+
+## 26. PERFORMANCE AND RELIABILITY
+
+Use efficient rendering and avoid unnecessary work.
+
+- Do not repeatedly analyze the same image.
+- Do not issue expensive model calls on every search keystroke.
+- Do not duplicate generation requests.
+- Do not re-render the entire Gallery when a single control changes.
+- Use stable identifiers and predictable state updates.
+- Clean up event listeners, timers, and rendering resources.
+- Avoid unnecessary network requests.
+- Handle slow networks and provider failures.
+- Keep normal chat available even if Gallery indexing or preview rendering fails.
+- Do not introduce artificial waiting periods.
+- Measure real latency where feasible.
+- Do not claim 100% reliability or guaranteed rendering speed.
+
+## 27. IMPLEMENTATION WORKFLOW
+
+Follow this sequence:
+
+**Phase 1 — Inspect and plan**
+- Inspect the existing Gallery implementation and why previous attempts did not produce the expected UI.
+- Inspect the recent Interactive UI implementation and identify the exact path that produces blank messages or code-only responses.
+- Identify the files and modules responsible for each issue.
+- Prepare a plan for both tasks.
+
+**Phase 2 — Repair Interactive UI rendering**
+- Diagnose the root cause.
+- Fix the model-output-to-renderer pipeline.
+- Add safe automatic rendering.
+- Fix blank-response handling.
+- Verify General Assistant and Code Assistant.
+
+**Phase 3 — Implement Gallery**
+- Build the responsive Gallery screen.
+- Add the image/video segmented control.
+- Implement the Gallery search field and search pipeline.
+- Add the image-style template collection.
+- Implement the saved-image grid and chronological ordering.
+- Add contextual image actions.
+- Integrate the compact image-generation composer.
+- Add empty, loading, and error states.
+
+**Phase 4 — Integration and verification**
+- Verify Firebase integration and saved-image ownership.
+- Test light mode and dark mode.
+- Test desktop, tablet, and mobile.
+- Run the acceptance tests for both tasks.
+- Check for regressions in normal chat and image generation.
+
+**Phase 5 — Report**
+Provide a concise but complete report containing:
+- Root cause of the Interactive UI failure.
+- Files modified.
+- Gallery implementation details.
+- Search and image-indexing implementation.
+- Rendering and security approach.
+- Tests actually executed and observed results.
+- Remaining limitations.
+- Any requirements that could not be completed.
+
+Do not claim a requirement is implemented merely because its placeholder or button exists.
+
+Do not silently skip a requirement. If a limitation prevents implementation, explain the limitation and provide the safest practical alternative.
+
+# FINAL MANDATORY CORE-PROTECTION SAFEGUARD
+
+Do not break, degrade, or alter the working Gemini API request-response flow, model configuration, system instructions, conversation context, Thinking Capacity controls, quota/error handling, fallback behaviour, or normal chat in any mode. Preserve existing core behaviour and recent performance improvements. Implement the Gallery and Interactive UI repair as modular changes with isolated state, rendering, and failure handling. If a change risks affecting the working Gemini core, isolate it behind a reversible feature flag and preserve existing behaviour. Do not replace the existing chat pipeline unnecessarily, weaken security, or claim successful implementation or testing without evidence.

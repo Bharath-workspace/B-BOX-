@@ -1,0 +1,7 @@
+<div className="h-full bg-blue-500 w-full" />
+<div className="w-0.5 h-2.5 bg-blue-600 animate-[bounce_0.6s_infinite]" />
+<div className="w-0.5 h-3.5 bg-blue-600 animate-[bounce_0.6s_infinite_0.1s]" />
+<div className="w-0.5 h-2.5 bg-blue-600 animate-[bounce_0.6s_infinite_0.2s]" />
+<div ref={messagesEndRef} />
+<div className="absolute top-1/2 left-1/2 w-[200%] h-[200%] bg-[conic-gradient(from_0deg,transparent_0%,#3b82f6_10%,#ffffff_20%,#3b82f6_30%,transparent_40%)] animate-border-glow blur-xl opacity-0 group-focus-within/input:opacity-100 transition-opacity duration-500 pointer-events-none z-0" />
+<div className={`absolute right-full top-1/2 -translate-y-1/2 border-[6px] border-transparent ${theme === 'dark' ? 'border-r-slate-900' : 'border-r-slate-800'}`} />

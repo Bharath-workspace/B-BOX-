@@ -1,0 +1,636 @@
+# B-BOX AI — CRITICAL RELIABILITY REPAIR
+## Firebase Chat-History Persistence, Chat Deletion Confirmation, Reload Recovery, and Stuck Image-Generation Recovery
+
+### MASTER REQUIREMENT — ALL SPECIFIED CHANGES ARE MANDATORY
+
+This task is a reliability repair for the existing B-Box AI application.
+
+The current application has working features, but several important regressions have appeared after recent changes. Existing conversations sometimes disappear after the application is closed and reopened. The chat deletion button is visible and responds to clicks, but the chat is not deleted, and the previous confirmation popup no longer appears. Separately, some difficult image-generation requests become stuck near 94% instead of completing or showing a useful error.
+
+You must inspect the existing code, determine the actual causes, implement the necessary fixes, and test the results.
+
+**Every requirement in this prompt is mandatory. Do not merely explain the fixes, add a visual workaround, or claim completion without implementing and verifying the changes.**
+
+Keep this task focused on Firebase-backed conversation history, reliable chat deletion, restoration of the deletion confirmation dialog, and the limited image-generation recovery issue described below.
+
+Do not redesign the Gallery in this task. Gallery UI and Gallery browsing will be handled separately.
+
+---
+
+# MODULE 1 — DIAGNOSE THE EXISTING FIREBASE AND CHAT-HISTORY ARCHITECTURE
+
+## 1.1 Inspect the current implementation first
+
+Before changing code, inspect the existing B-Box project and identify:
+
+- Firebase initialization and configuration.
+- Firebase Authentication and the current user/session handling.
+- Cloud Firestore initialization and conversation storage.
+- The collection or document structure used for chats and messages.
+- How new conversations are created.
+- How messages are saved.
+- How chat titles and metadata are updated.
+- How the sidebar retrieves and displays conversation history.
+- How the currently selected conversation is stored.
+- How the application restores conversations after startup.
+- How chat deletion is currently implemented.
+- How the deletion confirmation dialog was previously connected, if that implementation still exists in the code or project history.
+- Any local cache or localStorage mechanism used alongside Firebase.
+- Recent changes to chat-history logic that could have introduced a regression.
+- Any asynchronous Firestore operations that could fail, block the UI, or overwrite newer state.
+
+Search the relevant components, services, hooks, utilities, and event handlers rather than modifying only the visible sidebar.
+
+## 1.2 Find the real root cause
+
+The application has previously experienced Firebase-related errors and changes to Firestore write behaviour.
+
+Inspect the current implementation to determine whether any of the following are actually occurring:
+
+- Conversations are saved only in temporary component state.
+- Conversations are saved only to localStorage instead of the intended persistent database.
+- Firestore writes fail without being reported.
+- The application reads history before authentication is ready.
+- The sidebar queries the wrong user ID or collection.
+- A Firestore query or security rule prevents existing chats from being retrieved.
+- A background write fails while the interface still displays the chat as saved.
+- A stale cache overwrites newer persisted data.
+- A startup effect clears the history list before retrieval finishes.
+- A migration or schema mismatch causes older conversations to be skipped.
+- Chat records exist in Firestore, but the UI does not render them.
+- Recent changes to the deletion handler or sidebar component disconnected the original functionality.
+
+These are diagnostic possibilities, not assumptions. Confirm the actual cause using the existing code, logs, and available database behaviour.
+
+Do not create another Firebase project or duplicate the database simply to work around the problem.
+
+Do not disable Firebase persistence, remove security rules, or replace existing conversation storage with an unrelated storage mechanism.
+
+---
+
+# MODULE 2 — FIX CHAT HISTORY DISAPPEARING AFTER RELOAD
+
+## 2.1 Current problem
+
+Users can create multiple conversations and work on different projects inside B-Box AI.
+
+However, after closing the application, reloading the page, or reopening the app in Google AI Studio's web environment, some or all older conversations no longer appear in the sidebar.
+
+This is a serious persistence and continuity problem.
+
+A conversation must not disappear merely because the browser was closed, the page was refreshed, or the application was reopened.
+
+## 2.2 Firebase must be the persistent source of truth
+
+Use the existing Firebase architecture as the persistent source of truth for saved conversations, subject to the application's existing authentication and access-control model.
+
+Ensure that every conversation intended to be saved has a stable identifier and a persistent record.
+
+Persist the necessary conversation metadata, including the fields supported by the existing schema, such as:
+
+- Conversation ID.
+- User or owner ID.
+- Conversation title.
+- Creation timestamp.
+- Last-updated timestamp.
+- Message history or the appropriate persistent message references.
+- Relevant conversation metadata already used by B-Box.
+- Deletion status, only if the existing architecture uses a supported soft-deletion strategy.
+
+Preserve compatibility with existing conversation records. Do not arbitrarily replace the current schema if a smaller compatible repair is possible.
+
+## 2.3 Reliable save workflow
+
+When a user creates a new chat:
+
+1. Create or establish its stable conversation ID.
+2. Associate it with the correct authenticated user or permitted guest-session identity.
+3. Save the conversation record using the existing persistence architecture.
+4. Save messages to the correct conversation.
+5. Update the conversation's last-updated metadata when appropriate.
+6. Reflect the persisted conversation in the sidebar.
+7. Handle save failures without silently pretending that the data has been permanently saved.
+
+When a user sends consecutive messages, ensure that the messages are associated with the same intended conversation and are not overwritten by stale state.
+
+Do not generate a new conversation ID on every render or accidentally create multiple conversation records for one chat.
+
+## 2.4 Restore conversations at application startup
+
+When the application starts or reloads:
+
+1. Initialize Firebase using the existing configuration.
+2. Wait for the relevant authentication or session state to be established.
+3. Identify the correct user or supported guest session.
+4. Retrieve the existing saved conversations from Firebase.
+5. Handle loading, empty, and error states separately.
+6. Restore the conversation list in the sidebar.
+7. Allow the user to open a restored conversation.
+8. Retrieve the associated messages and relevant saved image references.
+9. Display the conversation in its correct order.
+
+The application must not display a permanently empty history merely because the first retrieval attempt is delayed.
+
+Avoid racing the initial Firebase query against a component that clears or replaces the history state.
+
+If local caching is already used, treat it as a cache rather than silently allowing stale local data to overwrite the persistent database.
+
+Use the existing Firestore query, ordering, and indexing strategy where appropriate. If the schema supports multiple pages of conversations, ensure older conversations remain discoverable rather than retrieving only the newest small subset and presenting it as the complete history.
+
+## 2.5 Preserve older chats
+
+The repair must include conversations created before this update.
+
+Do not make only newly created conversations work while older conversations remain invisible.
+
+Inspect the existing data structure and preserve compatibility with existing records.
+
+If a schema migration is genuinely required, implement a safe, backward-compatible migration strategy. Do not delete existing data or rewrite all records unnecessarily.
+
+If a conversation exists in Firestore but cannot be rendered because of a schema mismatch, repair the mapping or migration rather than requiring the user to recreate the chat.
+
+## 2.6 Preserve conversation continuity
+
+Opening an older chat must restore the correct conversation context.
+
+Preserve, wherever supported by the existing data model:
+
+- Previous messages.
+- Message ordering.
+- User and assistant roles.
+- Conversation title.
+- Associated generated images and their persistent references.
+- Existing attachment references.
+- Relevant metadata used by normal chat.
+
+Do not load messages from a different conversation or merge two unrelated conversations.
+
+Do not treat an image's temporary browser URL as a permanently valid attachment reference.
+
+If image persistence has a separate failure, report it through the appropriate error-handling path instead of deleting or corrupting the conversation itself.
+
+## 2.7 Loading and error states
+
+Provide correct behaviour for these states:
+
+- History is being loaded.
+- History loaded successfully.
+- The user has no saved conversations.
+- Firebase is temporarily unavailable.
+- The current user is not yet authenticated or their session is being restored.
+- The user is unauthorized to access a record.
+- A stored record is malformed or incompatible.
+
+Do not show a false empty history when a database request has failed.
+
+Do not silently swallow Firestore exceptions.
+
+Use the application's existing notification and error-reporting patterns to communicate failures appropriately.
+
+A temporary retrieval failure must not automatically delete existing records or permanently clear the local list.
+
+---
+
+# MODULE 3 — RESTORE THE CHAT DELETION CONFIRMATION POPUP
+
+## 3.1 Current problem
+
+The sidebar's chat-delete button has recently been fixed so that it remains correctly positioned when the user hovers over a chat.
+
+That improvement must be preserved.
+
+However, clicking the delete button no longer deletes the conversation. The previous small confirmation dialog that appeared in the middle of the screen has also disappeared.
+
+The expected flow was:
+
+1. The user clicks the chat's delete button.
+2. A confirmation popup appears.
+3. The popup asks whether the user is sure they want to delete the conversation.
+4. The user confirms or cancels.
+5. The conversation is deleted only after confirmation.
+
+Restore this behaviour.
+
+## 3.2 Restore a proper confirmation dialog
+
+When the user clicks the delete button for a conversation, open a clean, centered confirmation dialog consistent with B-Box's current design.
+
+Suggested wording:
+
+**Delete this conversation?**
+
+“This conversation will be deleted. This action cannot be undone.”
+
+Buttons:
+
+- **Cancel**
+- **Delete**
+
+Use concise, clear wording and the application's existing typography and theme system.
+
+The dialog must:
+
+- Appear reliably when the delete button is clicked.
+- Identify the intended conversation internally.
+- Stay visible until the user chooses an action.
+- Support Light Mode and Dark Mode.
+- Remain usable on mobile and desktop.
+- Be accessible by keyboard where the existing UI architecture supports it.
+- Prevent accidental clicks from immediately deleting the chat.
+- Avoid closing or submitting the chat composer unintentionally.
+
+Do not replace the dialog with a browser alert unless the existing architecture makes a proper application dialog genuinely impossible.
+
+## 3.3 Cancel behaviour
+
+When the user selects Cancel:
+
+- Close the dialog.
+- Keep the conversation intact.
+- Keep the conversation visible in the sidebar.
+- Preserve the current chat and its messages.
+- Clear the pending deletion target safely.
+
+Clicking outside the dialog or pressing Escape may cancel the operation if that behaviour is consistent with the existing dialog conventions.
+
+Cancellation must never trigger a database deletion.
+
+## 3.4 Confirmed deletion behaviour
+
+When the user selects Delete:
+
+1. Verify that a valid conversation ID is selected.
+2. Prevent duplicate submissions while the operation is in progress.
+3. Execute the existing authorised deletion workflow.
+4. Delete or mark the intended conversation according to the application's established data model.
+5. Handle associated message records according to that model.
+6. Update the sidebar after the deletion operation succeeds.
+7. Close the confirmation dialog.
+8. Clear the active conversation if the deleted conversation was currently open.
+9. Navigate to an appropriate remaining conversation or the normal new-chat state.
+10. Display useful error feedback if deletion fails.
+
+The sidebar must not permanently remove the conversation before the persistence operation succeeds unless the existing application deliberately uses an optimistic update with reliable rollback.
+
+If the database deletion fails, preserve or restore the conversation in the UI and allow the user to retry.
+
+Do not silently report success when Firebase has rejected the deletion.
+
+## 3.5 Delete only the intended conversation
+
+Make sure the delete handler uses the correct conversation ID associated with the clicked row.
+
+Avoid bugs involving:
+
+- Stale selected-chat state.
+- Incorrect array indexes.
+- Shared state between multiple sidebar rows.
+- Event bubbling that selects a chat instead of opening the dialog.
+- A dialog that references a different conversation from the clicked button.
+- Repeated deletion requests.
+- Deleting the wrong user's conversation.
+
+The operation must respect existing Firebase security rules and user ownership.
+
+## 3.6 Preserve the recently fixed hover behaviour
+
+Do not undo the previous fix to the sidebar delete-button positioning.
+
+The delete button must remain aligned with its conversation row when the user hovers over the row.
+
+Keep the current working hover animation and layout. Restore the confirmation dialog and deletion functionality without reintroducing the previous positioning bug.
+
+---
+
+# MODULE 4 — ENSURE CHAT DELETION AND HISTORY RESTORATION WORK TOGETHER
+
+The history and deletion systems must remain consistent.
+
+After a conversation is deleted successfully:
+
+- It must disappear from the visible history.
+- It must not reappear after reloading the application.
+- It must not reappear after opening a new session.
+- It must not be accidentally restored from stale local cache data.
+- It must not be recreated by a delayed background save.
+- It must not remain as the selected active conversation.
+
+After a deletion is cancelled:
+
+- The conversation must remain visible.
+- Its messages must remain accessible.
+- It must still open normally.
+- It must remain present after a reload.
+
+If the application uses a soft-deletion strategy, ensure that all relevant queries consistently exclude deleted records.
+
+If the application uses permanent deletion, ensure that the deletion workflow follows the existing message and metadata model.
+
+Do not introduce a second, conflicting deletion strategy without a clear technical reason.
+
+Handle concurrent operations safely. For example, if a save request is still pending while the user deletes a chat, prevent the delayed save from recreating the deleted conversation.
+
+Do not delete unrelated conversations, saved images, or user data because one conversation was removed.
+
+Apply any existing associated-file retention rules rather than inventing a new storage policy.
+
+---
+
+# MODULE 5 — INVESTIGATE AND FIX IMAGE GENERATION STUCK NEAR 94%
+
+This is a smaller but mandatory reliability task associated with the current B-Box image-generation experience.
+
+## 5.1 Current problem
+
+Most images are now generated considerably faster than before. However, a difficult request, such as a creative poster for a future or not-yet-released film, has occasionally reached approximately 94% and then remained stuck without producing an image.
+
+One example is a request for an imagined “Dhurandhar 3” poster, where the third instalment may not have enough official visual references available.
+
+The application should not hang indefinitely simply because the request is difficult, some references are unavailable, or the provider takes longer than expected.
+
+## 5.2 Diagnose the actual failure
+
+Inspect the existing image-generation request lifecycle, including:
+
+- Request submission.
+- Reference-research operations.
+- Reference-image retrieval.
+- Reference-image decoding and validation.
+- Provider request construction.
+- Provider response handling.
+- Output-image validation.
+- Progress-state updates.
+- Image upload and persistence steps.
+- Timeout handling.
+- Retry handling.
+- Loading-state cleanup.
+
+Determine whether 94% represents actual provider progress, estimated UI progress, a reference-research stage, an image-upload stage, or a separate frontend state.
+
+Do not assume that 94% is a provider-generated progress value.
+
+Look for unresolved promises, missing error handling, requests waiting indefinitely, failed reference downloads, invalid image data, storage operations that never complete, and UI state that never transitions to success or failure.
+
+Fix the actual cause rather than merely changing the displayed percentage.
+
+## 5.3 Handle missing references intelligently
+
+When the user requests an imagined, future, unreleased, or otherwise fictionalised scene involving a real-world subject, B-Box should use the best available supported approach.
+
+For example, when creating an imagined poster for a future film instalment:
+
+1. Identify the named film or franchise correctly.
+2. Search for relevant, accessible references when web research is supported and useful.
+3. Prefer authentic, relevant references from existing released instalments, official promotional materials, or other suitable sources.
+4. Use those references to understand the visual style, characters, costumes, vehicles, settings, and atmosphere where appropriate.
+5. Separate verified reference information from creative assumptions about the unreleased instalment.
+6. Construct a clear generation prompt for an original imagined concept.
+7. Proceed with generation when the available inputs are sufficient, even if no official poster for the unreleased instalment exists.
+8. Avoid waiting indefinitely for a reference that cannot be found.
+
+Do not invent an official poster, scene, or release detail and present it as verified fact.
+
+If exact reference images are unavailable, use the available supported reference-conditioning method and creative interpretation rather than abandoning the entire request.
+
+## 5.4 Preserve visual identity as well as possible
+
+When a request depends on a specific public figure or a character represented by an available visual reference, use the available reference-conditioning or image-editing capabilities to improve consistency.
+
+Do not replace a clearly identified subject with a random, unrelated face simply because the requested scene is fictional.
+
+Preserve relevant appearance, costume, and visual continuity as well as the actual provider permits.
+
+Do not promise perfect identity preservation or exact reproduction if the available image-generation provider cannot guarantee it.
+
+Use references that can actually be retrieved and supplied to the model. Do not assume that mentioning a person's name or placing a URL in the prompt automatically gives the model access to the reference image.
+
+## 5.5 Reliable completion, failure, and retry
+
+Every image-generation request must eventually enter a valid terminal state:
+
+- Success.
+- Failure with useful feedback.
+- Cancellation, if supported.
+
+A request must not remain stuck indefinitely in a loading state.
+
+If a request exceeds the provider's reasonable timeout:
+
+- Check whether the underlying request is still active.
+- Do not immediately launch duplicate requests that consume additional quota.
+- Report a useful error if the request genuinely failed.
+- Allow a controlled retry where appropriate.
+- Clean up loading indicators and request state.
+- Preserve the user's prompt and available references so a retry is possible.
+
+If generation succeeds but Firebase persistence fails, distinguish that failure from image-generation failure and handle it through the existing recovery path.
+
+Do not falsely mark an image as successfully generated merely because the progress bar reaches 100%.
+
+Do not use a timer to force a fake successful result.
+
+Keep the current fast generation workflow and improve reliability without unnecessary additional model calls.
+
+---
+
+# MODULE 6 — PRESERVE THE EXISTING FIREBASE AND APPLICATION SECURITY MODEL
+
+The fixes must work with the Firebase configuration already used by B-Box AI.
+
+Before modifying Firebase-related code, verify:
+
+- The correct Firebase project and environment are being used.
+- Authentication state is handled correctly.
+- Conversation queries are scoped appropriately.
+- Firestore security rules permit legitimate operations.
+- Unauthorized access remains blocked.
+- Writes and deletes report actual success or failure.
+- Storage and Firestore references remain consistent where relevant.
+- API credentials and secrets are not exposed.
+- Guest-mode behaviour, if supported, remains consistent with the existing design.
+
+Do not weaken Firebase security rules merely to make history appear.
+
+Do not expose all conversations to unauthenticated users.
+
+Do not create a new Firebase project, replace the existing configuration, or migrate unrelated application data unnecessarily.
+
+If the application has both authenticated and guest users, preserve the existing supported guest-session behaviour without allowing conversations to leak between users.
+
+If a Firebase service is unavailable, handle the error safely and preserve recoverable user state where practical.
+
+Do not pretend that a local-only conversation has been permanently saved to Firebase.
+
+---
+
+# MODULE 7 — IMPLEMENTATION STRATEGY
+
+## Phase 1: Inspect and diagnose
+
+Read the relevant source code and trace the actual history, deletion, and image-generation lifecycles.
+
+Identify the specific files and functions responsible for each failure.
+
+Provide a short implementation plan, but do not stop after planning.
+
+## Phase 2: Fix Firebase chat-history persistence
+
+Repair saving, retrieval, startup restoration, user scoping, older-chat compatibility, and error handling.
+
+## Phase 3: Restore the deletion dialog and deletion workflow
+
+Restore the centered confirmation dialog, Cancel and Delete actions, correct target identification, safe persistence, error handling, and the existing hover-button positioning.
+
+## Phase 4: Repair stuck image-generation recovery
+
+Identify the actual cause of the stuck progress state and implement appropriate reference fallback, timeout, error, and retry handling.
+
+Do not expand this phase into a full image-generation redesign.
+
+## Phase 5: Run regression tests
+
+Verify the actual application behaviour and ensure normal chat remains functional.
+
+Do not make unrelated UI changes. Do not implement the Gallery redesign in this task.
+
+---
+
+# MODULE 8 — MANDATORY ACCEPTANCE TESTS
+
+Do not consider the task complete until the following tests have been performed wherever the available development environment allows them.
+
+## Test A — Create and restore multiple conversations
+
+1. Create at least three separate conversations.
+2. Send several messages in each.
+3. Confirm that each conversation is saved.
+4. Reload the application completely.
+5. Confirm that all three conversations appear in the sidebar.
+6. Open each conversation.
+7. Verify that its correct messages and title are restored.
+
+Expected result: all saved conversations remain available, and no conversations are mixed together.
+
+## Test B — Restore older conversation history
+
+Open a conversation created before this update.
+
+Reload the application and confirm that the older conversation remains visible and usable.
+
+Expected result: existing history is preserved, not just newly created chats.
+
+## Test C — Verify the deletion confirmation
+
+Click the delete button for a conversation.
+
+Expected result: a centered confirmation dialog appears with Cancel and Delete actions.
+
+Click Cancel.
+
+Expected result: the dialog closes, and the conversation remains unchanged.
+
+Repeat and click Delete.
+
+Expected result: the intended conversation is deleted successfully and disappears from the sidebar.
+
+## Test D — Confirm deletion persists
+
+After deleting a conversation, reload the application.
+
+Expected result: the deleted conversation does not reappear.
+
+Also verify that other conversations remain intact.
+
+## Test E — Confirm deletion cancellation persists
+
+Cancel a deletion and reload the application.
+
+Expected result: the conversation remains visible and its messages remain available.
+
+## Test F — Verify the sidebar hover fix
+
+Hover over multiple chat rows.
+
+Expected result: each delete button remains correctly aligned and clickable. The confirmation dialog opens without breaking the row's layout.
+
+## Test G — Test a difficult creative image request
+
+Request an imagined poster for a future or unreleased film instalment.
+
+Where supported, verify that the application attempts useful reference research, handles unavailable references, and continues through the intended generation workflow.
+
+Expected result: the request either completes successfully or transitions to a clear error/cancelled state. It must not remain indefinitely stuck at 94%.
+
+## Test H — Test a reference-research failure
+
+Simulate or reproduce an unavailable reference image or failed reference retrieval where practical.
+
+Expected result: the application handles the missing reference and uses the supported fallback, or reports a clear error if generation genuinely cannot proceed.
+
+It must not hang indefinitely waiting for a missing reference.
+
+## Test I — Test normal image generation
+
+Generate an ordinary image request that does not require web research.
+
+Expected result: the normal image-generation path continues to work without unnecessary research calls or additional delays.
+
+## Test J — Test normal chat and context
+
+Test ordinary text messages, consecutive messages, multi-turn context, and switching between conversations.
+
+Expected result: normal chat and conversation context remain functional.
+
+## Test K — Test Firebase failure handling
+
+Where practical, test a temporary Firestore retrieval or write failure.
+
+Expected result: the application shows a useful error state and does not falsely report that a conversation has been saved or deleted.
+
+## Test L — Test persistence race conditions
+
+Where practical, test a conversation being saved while the user navigates away or deletes it.
+
+Expected result: delayed writes do not recreate deleted conversations or associate messages with the wrong chat.
+
+---
+
+# MODULE 9 — REQUIRED COMPLETION REPORT
+
+After implementation, provide a clear report containing:
+
+1. The confirmed root cause of disappearing chat history.
+2. The confirmed root cause of the broken delete button or missing confirmation dialog.
+3. The files and components modified.
+4. How existing conversations are retrieved and restored.
+5. How conversation deletion and cancellation now work.
+6. How the previous sidebar hover behaviour was preserved.
+7. The confirmed cause of image generation getting stuck, if identified.
+8. How missing references, timeout, and retry behaviour are handled.
+9. Which acceptance tests passed.
+10. Which tests could not be performed and why.
+11. Any remaining infrastructure or provider limitations.
+
+Do not say that Firebase is fixed merely because no console error appeared.
+
+Do not say that deletion works merely because the confirmation popup opens.
+
+Do not say that history persistence works until previously saved conversations have been restored after a full application reload.
+
+Do not claim that the 94% issue is fixed until the request lifecycle has been tested and the request no longer remains indefinitely stuck under the tested conditions.
+
+If the cause cannot be confirmed because required logs or infrastructure access are unavailable, explain that limitation honestly.
+
+---
+
+# FINAL MANDATORY CORE-PROTECTION RULE
+
+These changes must not break or degrade B-Box AI's working Gemini API request-response flow, existing model configuration, system instructions, conversation context, Thinking Capacity controls, quota and error handling, fallback behaviour, or normal chat in any mode.
+
+Preserve the working core and the recent image-generation speed improvements. Do not remove existing system instructions or bypass quota controls.
+
+Do not replace the current Firebase project or weaken its security rules. Do not introduce unrelated Gallery changes.
+
+If a modification risks breaking the working Gemini core, isolate it behind a reversible feature flag and preserve the existing working behaviour.
+
+**Every requirement explicitly listed in this prompt is mandatory. Implement the changes, verify the actual results, and report truthfully. Do not silently skip requirements, substitute explanations for code changes, or claim tests passed without evidence.**

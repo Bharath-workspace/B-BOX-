@@ -1,0 +1,1084 @@
+# B-BOX AI — COMPLETE VIDEO GENERATION STUDIO + IMAGE GENERATION RECOVERY MASTER UPDATE
+
+## 1. YOUR ROLE AND PRIMARY OBJECTIVE
+
+Act as a senior full-stack AI application architect, UI/UX engineer, Three.js/canvas workspace engineer, AI video-generation integration specialist, and debugging engineer.
+
+You are updating the existing B-Box AI application. This is an upgrade to an existing product, NOT a fresh application.
+
+Implement a complete, professional **AI Video Generation Studio** and simultaneously audit and repair the existing Image Generation and Gemini API workflows.
+
+The objective is to make B-Box a unified AI creative workspace where users can generate images and videos, manage creative projects, upload reference materials, choose supported models, and interact with an intelligent creative assistant.
+
+**Critical development rules:**
+- Inspect the complete existing project and source code before modifying anything.
+- Preserve existing working features, branding, navigation, authentication, application architecture, and user data.
+- Do not perform an unnecessary full rewrite.
+- Do not delete existing functionality simply to make the new feature easier to implement.
+- Do not claim that something works unless it has been implemented and tested.
+- Implement the feature in stages and verify each stage.
+- If the source code and supplied UI references conflict, preserve the existing application's architecture while following the supplied visual references for the new workspace.
+
+## 2. FIRST: COMPLETE SOURCE-CODE AND API AUDIT
+
+Before implementing the new feature, investigate the existing application.
+
+Inspect:
+
+1. Gemini API configuration and actual model IDs.
+2. API request and response services.
+3. Image-generation implementation.
+4. Existing image-generation model selection and routing.
+5. Existing image-generation quota and error-handling logic.
+6. Existing chat and code-generation request pipelines.
+7. Backend routes and server-side functions.
+8. Authentication and user-session management.
+9. Database and storage integrations.
+10. Gallery and saved-image functionality.
+11. Navigation and side-menu components.
+12. Existing file-upload infrastructure.
+13. Existing project-management and chat components.
+14. Environment variables and API-key handling.
+15. Current dependencies and supported browser capabilities.
+
+Identify the actual causes of existing image-generation failures.
+
+Investigate whether the problem comes from:
+- An incorrect or unavailable model ID.
+- An unsupported endpoint.
+- Incorrect API request formatting.
+- A provider-side quota restriction.
+- Incorrect free-tier availability assumptions.
+- A broken model-selection mechanism.
+- Incorrect response parsing.
+- A stale quota state or cached error.
+- A backend proxy or authentication issue.
+- Incorrect retry and error-handling logic.
+- An image-generation request accidentally being routed to another feature.
+
+Do not randomly change model IDs or endpoints.
+
+Do not assume selecting a model in Google AI Studio automatically updates the model used by B-Box. Verify the actual model configuration in the application source.
+
+### API recovery requirements
+
+Repair all confirmed application-side bugs while preserving the existing Gemini integration.
+
+Use officially supported Gemini API models and endpoints that are actually available to the project.
+
+Do not introduce paid API dependencies or paid services without explicit authorization.
+
+Do not expose API keys in browser code, logs, generated files, or client-visible responses.
+
+Do not attempt to bypass Google's quota enforcement, impersonate another service, exploit undocumented endpoints, or access restricted models without authorization.
+
+A provider-side quota cannot be reset through application code. Instead:
+- Correct stale application-side quota indicators.
+- Remove incorrect hardcoded quota assumptions.
+- Correct invalid model configuration.
+- Fix broken request handling.
+- Implement proper error classification.
+- Use another verified, authorized provider when available.
+- Clearly explain when a provider's free-tier capacity is unavailable.
+
+Never display a successful generation result when generation actually failed.
+
+## 3. NEW FEATURE: AI VIDEO GENERATION STUDIO
+
+Create a complete Video Generation Studio inside B-Box AI.
+
+The supplied UI screenshots are the primary visual references.
+
+There are two separate supplied interface designs:
+
+1. Video Generation Home UI.
+2. Video Generation Project / Creation Workspace UI.
+
+Study both references carefully before implementation.
+
+### UI preservation requirements
+
+Follow the screenshots as closely as possible:
+- Preserve their overall layout.
+- Preserve the positioning and hierarchy of interface sections.
+- Preserve the grid workspace concept.
+- Preserve the search/prompt area.
+- Preserve the project-creation experience.
+- Preserve the arrangement of the secondary creation interface.
+- Preserve the important controls and interaction patterns.
+
+However, adapt the colours, backgrounds, typography, icons, borders, shadows, and accents to the existing B-Box design system.
+
+Do not blindly copy Luma's branding, logos, proprietary assets, or brand identity. Reproduce the supplied layout structure and interaction patterns using original B-Box styling.
+
+The finished interface should look like a native B-Box feature, not an unrelated website embedded inside the application.
+
+### Theme adaptation
+
+Use the existing B-Box theme.
+
+Light theme:
+- Clean white and light-blue surfaces.
+- Subtle neutral borders.
+- Blue primary actions.
+- Restrained blue gradients and soft highlights.
+
+Dark theme:
+- Deep navy and dark blue backgrounds.
+- Subtle blue glowing borders.
+- Readable neutral text.
+- Carefully controlled highlights.
+
+Maintain theme consistency throughout both interfaces.
+
+## 4. NAVIGATION: TWO WAYS TO ACCESS VIDEO GENERATION
+
+Video Generation must be accessible through two entry points.
+
+### A. Gallery
+
+Retain the existing Gallery menu item.
+
+When the user opens Gallery, display the existing top-right Image and Video switching controls.
+
+Image:
+- Show the existing image-generation and saved-image experience.
+- Preserve current image features.
+- Repair image generation without destroying the existing Gallery.
+
+Video:
+- Remove the current Video section's development placeholder.
+- Display the new Video Generation Home UI based on the supplied screenshot.
+- The Video section must become a functional workspace.
+
+The Image and Video controls must switch smoothly without unnecessarily reloading the entire application.
+
+### B. Separate Video menu item
+
+Add a new navigation item called **Video** alongside Gallery in the application's side menu.
+
+Use an appropriate video-related icon.
+
+When clicked, open the Video Generation Home UI directly.
+
+The standalone Video menu entry and Gallery's Video switch must open the same underlying Video Generation feature. Do not create two separate implementations.
+
+Preserve existing navigation items and their behaviour.
+
+## 5. VIDEO GENERATION HOME UI
+
+Build the first supplied interface as the main Video Generation landing screen.
+
+It should contain:
+- A professional welcome or workspace heading.
+- A prominent prompt/search input.
+- A model-selection button.
+- A New Project action.
+- Relevant creation suggestions.
+- A clean project-discovery area.
+- An upload/reference-material entry point.
+- Recent projects, if existing project data is available.
+- An appropriate empty state when no projects exist.
+
+The prompt area must be fully functional.
+
+Users should be able to enter a video-generation description and start a project.
+
+Clicking New Project must open the secondary Video Project Workspace.
+
+Submitting a valid prompt should also create or open a project and transition into the secondary workspace.
+
+Do not leave non-functional placeholder buttons.
+
+## 6. MODEL SELECTION SYSTEM
+
+Add a clearly visible **Models** button beside the main video prompt/search area.
+
+When clicked, open a polished pop-up or selection panel.
+
+The panel should support:
+- Search by model name.
+- Provider filtering.
+- Model categories.
+- Model descriptions.
+- Model availability.
+- Supported generation types.
+- Supported aspect ratios.
+- Maximum duration where documented.
+- Image-to-video support.
+- Text-to-video support.
+- Reference-image support.
+- Current access and pricing status.
+
+### Model catalogue
+
+Build an extensible model registry.
+
+Investigate relevant video-generation model families, including:
+
+- Google Veo.
+- Google Gemini video-capable models, where officially supported.
+- Kling.
+- Seedance.
+- WAN.
+- Hailuo / MiniMax.
+- PixVerse.
+- Luma Dream Machine.
+- Higgsfield.
+- Other legitimate providers and models discovered during implementation.
+
+These are examples of providers and model families to investigate, not confirmation that every version is available through an API.
+
+Do not invent model versions such as Kling 4 or hypothetical model identifiers. Verify exact model names, versions, endpoints, access requirements, and capabilities.
+
+### Model list appearance
+
+Each model entry should display:
+- Provider/model icon or original neutral icon.
+- Model name.
+- Provider name.
+- Short description.
+- Access status.
+- Supported capabilities.
+- Pricing/access label on the right.
+
+Use accurate labels:
+
+**FREE**
+Only when the model is genuinely available through an authorized free tier or free local deployment.
+
+**FREE TIER**
+When free usage is available but limited.
+
+**PAID**
+When the provider requires payment or paid credits.
+
+**UNAVAILABLE**
+When access is not configured or the provider is unavailable.
+
+**COMING SOON**
+Only for integrations that have not yet been implemented.
+
+Never display FREE for a paid or inaccessible model just because the user wants everything free.
+
+### Provider integration
+
+Create a provider-adapter architecture.
+
+Each provider adapter must define:
+- Provider identifier.
+- Supported models.
+- Official API endpoint.
+- Authentication requirements.
+- Request schema.
+- Response schema.
+- Supported generation modes.
+- Supported durations and aspect ratios.
+- Pricing/access information.
+- Error mapping.
+- Job-status polling or webhook support.
+- Result retrieval and storage.
+
+Only integrate services through their official documented APIs or authorized integrations.
+
+Do not assume Google AI Studio can automatically redirect prompts to Kling, Seedance, or another provider. Google AI Studio is not a universal gateway to every third-party model.
+
+If a third-party provider has an official integration, connect it through its documented API and the appropriate credentials.
+
+If an integration is not available, clearly mark it as unavailable or coming soon.
+
+### Intelligent provider routing
+
+Create a smart routing layer.
+
+When the user selects a model, route the request to that exact configured provider.
+
+If automatic routing is enabled, the router may select another provider only when:
+- The user has permitted fallback.
+- The alternative supports the requested task.
+- The provider is authorized and configured.
+- Its pricing and access conditions are compatible with the user's selected preference.
+- The user is informed of the model change.
+
+Never silently change a selected paid model into another paid service.
+
+Never silently route a request to a provider that requires payment.
+
+If no compatible free provider is available, explain the limitation rather than pretending generation is possible.
+
+## 7. SECONDARY VIDEO PROJECT WORKSPACE
+
+When a user submits a prompt or selects New Project, open the second supplied UI.
+
+This is the primary video creation workspace.
+
+Follow the screenshot's structure and positioning closely.
+
+Adapt its appearance to B-Box's theme.
+
+### Main workspace structure
+
+Implement:
+- A central grid-based creative canvas.
+- A dotted grid background.
+- A prompt/chat assistant panel.
+- A video-generation input area.
+- A project toolbar.
+- Model-selection access.
+- Upload/reference-material controls.
+- Aspect-ratio selection.
+- Duration selection.
+- Generation controls.
+- Preview and result management.
+- Full-screen controls where appropriate.
+
+The workspace must be responsive and work on desktop and mobile.
+
+### Draggable layouts
+
+Add appropriate drag handles or grabber controls to movable workspace panels.
+
+Users should be able to reposition supported panels.
+
+Requirements:
+- Smooth dragging.
+- Clear drag handles.
+- No accidental dragging when clicking normal buttons or typing.
+- Panels must remain inside the workspace boundaries.
+- Prevent important panels from becoming inaccessible.
+- Provide a Reset Layout option.
+- Preserve sensible default positioning.
+- On mobile, use a responsive panel arrangement instead of forcing desktop-style dragging.
+
+If practical, remember the user's layout preference using the existing supported persistence mechanism.
+
+## 8. VIDEO CARDS ON THE GRID CANVAS
+
+When a user requests a video, create a visual video-generation card on the dotted grid.
+
+The card's shape must match the selected aspect ratio.
+
+Examples:
+- Landscape video: 16:9 rectangle.
+- Portrait video: 9:16 rectangle.
+- Square video: 1:1 square.
+- Other ratios: use the selected supported ratio.
+
+Each card should have:
+- A subtle blue gradient border.
+- A restrained blue glow.
+- A dark or theme-compatible preview surface.
+- Project title.
+- Generation status.
+- Selected model.
+- Duration.
+- Aspect ratio.
+- Progress indicator.
+- Preview controls.
+- Error/retry state when necessary.
+
+The card should appear in a logical position on the grid.
+
+If the user generates multiple videos, place each video card separately.
+
+Users should be able to move cards around the grid without interfering with the video-generation process.
+
+The visual design must remain clean and professional. Avoid excessive neon effects.
+
+### Generation states
+
+Support:
+- Draft.
+- Preparing.
+- Queued.
+- Generating.
+- Processing.
+- Completed.
+- Failed.
+- Cancelled.
+
+Display real provider job status where available.
+
+Do not fake progress percentages or pretend a video is generating when no provider job exists.
+
+## 9. PROFESSIONAL AI VIDEO ASSISTANT
+
+This is one of the most important parts of the feature.
+
+The secondary workspace includes a conversational AI assistant.
+
+It should behave like a professional creative-production assistant, inspired by the structured planning and response quality users appreciate in advanced AI assistants.
+
+Give it a distinct B-Box identity.
+
+It must not simply receive a prompt and blindly forward it.
+
+It should understand the complete creative objective, inspect available resources, plan complex projects, and coordinate generation tasks.
+
+### Assistant responsibilities
+
+It should:
+1. Understand the user's requested video.
+2. Identify the intended subject and storyline.
+3. Analyse the requested style and visual direction.
+4. Consider the requested duration and aspect ratio.
+5. Identify whether reference images or uploaded assets are available.
+6. Improve unclear or incomplete prompts.
+7. Suggest scene structure when useful.
+8. Break complex videos into manageable scenes or clips.
+9. Maintain consistency across scenes.
+10. Coordinate supported generation tasks.
+11. Review returned results where supported.
+12. Help the user revise the output.
+
+### Conversation behaviour
+
+The assistant should communicate naturally and professionally.
+
+It should:
+- Explain its plan before complex generation.
+- Ask a clarification only when essential.
+- Avoid repeatedly asking questions when the request is already clear.
+- Provide concise progress updates.
+- Explain provider limitations honestly.
+- Offer useful revision instructions.
+- Remember the current project's relevant context during the session.
+
+### Example
+
+User:
+
+"Create a cinematic 60-second video about a futuristic city in India."
+
+The assistant should:
+- Understand the setting and creative goal.
+- Prepare a visual direction.
+- Plan a suitable sequence of scenes.
+- Estimate the number of clips needed.
+- Check the selected model's actual capabilities.
+- Determine whether the desired total duration is supported.
+- Prepare scene-specific prompts.
+- Generate the clips through the authorized provider.
+- Retrieve the results.
+- Assemble them if the application has a working video-composition pipeline.
+- Present the completed result or clearly report what remains.
+
+Do not claim that a 60-second video has been assembled if only one short clip has been generated.
+
+## 10. LONG-VIDEO GENERATION AND MULTI-CLIP WORKFLOW
+
+The desired product experience should support video projects ranging from short clips to longer productions.
+
+The interface may allow users to request:
+- Minimum target duration: 5 seconds.
+- Longer durations, including 10 minutes where technically supported through multi-clip production.
+
+Important: these are desired project-duration options, not a claim that every model can generate a single uninterrupted 10-minute video.
+
+### Multi-clip production system
+
+When the requested duration exceeds the selected model's documented generation limit:
+
+1. Analyse the complete video prompt.
+2. Prepare a storyboard.
+3. Divide the video into scenes.
+4. Determine suitable clip durations.
+5. Generate individual clips using supported provider limits.
+6. Maintain visual and character consistency where supported.
+7. Retrieve and validate each generated clip.
+8. Assemble clips in the correct sequence.
+9. Add transitions where supported.
+10. Synchronise audio where supported and permitted.
+11. Export the final composition.
+
+Use a suitable video-processing library or service only after checking the existing application architecture, hosting environment, and available processing capabilities.
+
+Do not assume a browser-only application can efficiently process unlimited large videos.
+
+If server-side processing is required, implement it using the application's existing supported backend or an explicitly approved service.
+
+### Production management
+
+Support:
+- Scene-level progress.
+- Individual clip retry.
+- Failed-scene recovery.
+- Pause and resume where supported.
+- Cancellation.
+- Project recovery.
+- Final assembly status.
+
+Do not restart an entire project just because one clip failed.
+
+Do not promise perfect continuity between independently generated clips. Use available reference-frame, character-reference, and consistency features when supported.
+
+## 11. VIDEO DURATION AND GENERATION SETTINGS
+
+Add duration and generation settings to the project workspace.
+
+Users should be able to choose:
+- Desired total project duration.
+- Clip duration.
+- Aspect ratio.
+- Resolution.
+- Frame rate, where supported.
+- Visual style.
+- Camera movement.
+- Audio options, where supported.
+- Reference-image usage.
+- Generation quality, where supported.
+
+Only show settings that are supported by the selected provider/model.
+
+If a requested setting is unsupported, explain this and provide a compatible alternative.
+
+The user should not be able to select an unsupported duration and then receive a misleading success message.
+
+## 12. UNIVERSAL UPLOAD AND REFERENCE-MATERIAL SYSTEM
+
+Create a powerful upload interface for the Video Generation Studio.
+
+Users should be able to upload relevant creative assets, including:
+- PNG.
+- JPG/JPEG.
+- WebP.
+- GIF.
+- SVG, with sanitisation.
+- MP4.
+- WebM.
+- MOV.
+- Other supported video formats.
+- MP3.
+- WAV.
+- Other supported audio formats.
+- PDF.
+- TXT.
+- HTML, treated as an untrusted document.
+- Other safe, explicitly supported document formats.
+
+Do not advertise that every file format in existence is supported.
+
+Use a clear file-type compatibility system.
+
+### Upload behaviour
+
+Support:
+- Multiple-file selection.
+- Drag and drop.
+- Upload progress.
+- File previews where supported.
+- File removal.
+- File replacement.
+- Reference-image selection.
+- Reference-video selection.
+- Audio-reference selection.
+- Document attachment.
+- Upload error recovery.
+
+The user should be able to add multiple images and supported media files to a project.
+
+### Important upload security
+
+Never execute uploaded HTML, JavaScript, scripts, or arbitrary files inside the main application.
+
+Validate:
+- Actual file content and MIME type.
+- File extension.
+- File size.
+- Upload limits.
+- File integrity.
+- User permissions.
+- Storage permissions.
+
+Treat uploaded files and generated content as untrusted.
+
+Use safe previews and sandboxing where required.
+
+Support reasonable configurable file-size and storage limits based on the actual infrastructure.
+
+Do not promise unlimited storage or unlimited uploads when the hosting provider imposes limits.
+
+### Reference-aware generation
+
+When supported by the selected model, the assistant should use uploaded images, videos, audio, or documents as generation references.
+
+Do not silently send irrelevant uploads to a provider.
+
+Make it clear which uploaded resources will be used for a generation request.
+
+## 13. IMAGE GENERATION RECOVERY AND INTEGRATION
+
+Image Generation must remain a first-class feature.
+
+The existing Gallery's Image section must continue working.
+
+Audit and repair the current image-generation pipeline.
+
+Verify:
+- Actual available Gemini image models.
+- Official endpoint compatibility.
+- Request format.
+- Image output parsing.
+- Image MIME handling.
+- Image storage.
+- Gallery saving.
+- Error handling.
+- Model selection.
+- Free-tier access.
+
+Use an officially supported image-generation model that is genuinely available to the project's API configuration.
+
+Do not assume that every Gemini text model can generate images.
+
+Do not use a text-only model as an image-generation endpoint.
+
+Do not invent model IDs.
+
+If the current free-tier image model is unavailable, identify a verified alternative with legitimate free access if one exists.
+
+If no such provider is available, report that honestly.
+
+### Image-generation user experience
+
+Users should be able to:
+- Enter an image prompt.
+- Select an available image model.
+- Select aspect ratio where supported.
+- Select supported image settings.
+- Generate an image.
+- Preview the result.
+- Save it to Gallery.
+- Download it.
+- Regenerate it.
+- Use it as a reference for video generation where supported.
+
+A failed image request must not break the normal chat interface.
+
+Do not display raw API errors as the only user-facing response.
+
+## 14. VIDEO AND IMAGE GENERATION SUGGESTIONS IN GENERAL ASSISTANT
+
+Update the rotating suggestions on the General Assistant home screen.
+
+Add relevant creative suggestions for both image and video generation.
+
+Examples:
+- Create a cinematic travel video.
+- Turn a story into a short film.
+- Generate a futuristic city video.
+- Create an animated product advertisement.
+- Turn a reference image into a video.
+- Create a cinematic portrait image.
+- Generate a professional poster.
+- Create an animated educational scene.
+
+These should be concise and rotate as existing suggestions currently do.
+
+### Correct routing
+
+When a user clicks a video-generation suggestion:
+- Open the Video Generation Studio.
+- Transfer the selected suggestion as the starting prompt.
+- Do not route the user to Creative Writing or Code Assistant.
+
+When a user clicks an image-generation suggestion:
+- Open the existing Image Generation experience.
+- Transfer the prompt appropriately.
+
+Do not redesign the entire General Assistant home screen.
+
+Only extend its existing suggestion system.
+
+## 15. VIDEO PROJECT MANAGEMENT
+
+Every video-generation session should be associated with a project.
+
+Support:
+- New Project.
+- Rename Project.
+- Duplicate Project.
+- Delete Project.
+- Reopen Project.
+- Save Draft.
+- Recover Previous Session.
+- View Generated Clips.
+- View Final Videos.
+- Manage Reference Assets.
+
+Use existing database and storage infrastructure wherever possible.
+
+Do not introduce unnecessary duplicate databases or storage systems.
+
+Preserve project ownership and access permissions.
+
+If the application currently lacks reliable persistence, report the infrastructure gap before implementing a new storage system.
+
+## 16. VIDEO PREVIEW AND EXPORT
+
+When a video is successfully generated:
+- Display its actual preview.
+- Show the final duration.
+- Show aspect ratio.
+- Show resolution where available.
+- Show the actual generation model.
+- Provide playback controls.
+- Provide download/export.
+- Provide regeneration or revision actions.
+
+For multi-clip projects, display the final assembled output separately from individual generated clips.
+
+Use proper media URLs and storage permissions.
+
+Do not use temporary provider URLs as permanent storage links unless the provider documents that they remain valid.
+
+Do not claim a file has been saved permanently unless the storage operation succeeds.
+
+## 17. RESPONSIVENESS AND PERFORMANCE
+
+The Video Studio must work on:
+- Desktop.
+- Tablet.
+- Android mobile.
+- Other supported mobile browsers.
+
+Pay particular attention to:
+- Large video previews.
+- Multiple grid cards.
+- Upload performance.
+- Drag interactions.
+- Rendering performance.
+- Memory usage.
+- Long-running generation jobs.
+
+Avoid unnecessary continuous animations.
+
+Pause expensive visual updates when the workspace is hidden.
+
+Clean up media resources, event listeners, object URLs, and rendering resources when components are removed.
+
+Do not load every video project and every full-resolution media asset simultaneously.
+
+Use thumbnails and lazy loading where appropriate.
+
+## 18. ERROR HANDLING AND RELIABILITY
+
+Build a reliable error-handling system for all generation workflows.
+
+Handle:
+- Invalid model.
+- Unsupported model.
+- Missing API credentials.
+- Authentication failure.
+- Provider quota exceeded.
+- Rate limiting.
+- Provider outage.
+- Network failure.
+- Request timeout.
+- Invalid prompt.
+- Unsupported duration.
+- Unsupported aspect ratio.
+- Failed upload.
+- Storage failure.
+- Video-processing failure.
+- Failed final assembly.
+- Invalid provider response.
+- Missing generated media.
+- Expired provider result URL.
+
+For each failure:
+- Preserve the user's prompt.
+- Preserve the project.
+- Explain the problem in understandable language.
+- Offer retry where appropriate.
+- Avoid unnecessary repeated requests.
+- Avoid infinite retry loops.
+- Record useful diagnostic information without exposing secrets.
+
+Differentiate 429 quota/rate-limit errors from 503 temporary provider failures.
+
+Use bounded exponential backoff only for appropriate retryable failures.
+
+Do not retry permanent authentication, unsupported-model, or invalid-request failures endlessly.
+
+## 19. BILLING, FREE ACCESS AND TRANSPARENCY
+
+The product should prioritise legitimate free access.
+
+Use verified free-tier APIs, genuinely free integrations, or suitable local/open-source models when the infrastructure supports them.
+
+Do not require paid APIs or paid subscriptions without explicit authorization.
+
+However:
+- Do not bypass provider quotas.
+- Do not exploit free trials.
+- Do not share or misuse other users' API credentials.
+- Do not disguise paid usage as free.
+- Do not claim unlimited access when the provider has limits.
+- Do not use undocumented endpoints to evade restrictions.
+
+The application should distinguish between:
+1. B-Box application limits.
+2. Provider free-tier limits.
+3. Provider paid usage.
+4. Hosting and storage limits.
+5. Local device limitations.
+
+If a genuinely free provider is available, integrate it correctly.
+
+If its free allowance is exhausted, explain the situation and offer another verified compatible free option where available.
+
+The goal is a reliable and transparent creative product, not a UI that says FREE while requests fail in the background.
+
+## 20. SECURITY AND PRIVACY
+
+Preserve existing authentication and security protections.
+
+Implement:
+- Server-side API-key protection.
+- Secure upload handling.
+- Safe media previews.
+- User-specific project access.
+- Storage permission checks.
+- Rate limiting against abuse.
+- Input validation.
+- Provider request validation.
+- Safe generated-content handling.
+- Appropriate sandboxing.
+
+Never execute model-generated arbitrary code inside the main application.
+
+Use structured generation requests and validated provider adapters.
+
+Review the existing Terms & Conditions and Privacy Policy.
+
+Update them accurately if video generation, external providers, uploaded media processing, project persistence, or new storage practices introduce new data processing.
+
+Do not claim that uploaded content is never shared with providers if it is actually transmitted to an external generation service.
+
+Clearly describe relevant processing and retention practices.
+
+## 21. IMPLEMENTATION ARCHITECTURE
+
+Build the feature as a modular system.
+
+Suggested conceptual modules:
+
+- VideoStudioHome
+- VideoProjectWorkspace
+- VideoGridCanvas
+- VideoProjectCard
+- VideoPromptComposer
+- VideoModelSelector
+- VideoGenerationAssistant
+- VideoProjectManager
+- VideoUploadManager
+- VideoPreviewPlayer
+- VideoExportManager
+- VideoGenerationService
+- VideoProviderRegistry
+- VideoProviderAdapters
+- VideoJobManager
+- VideoCompositionService
+- ImageGenerationRecovery
+- CreativeSuggestionRouter
+
+These are architectural suggestions, not mandatory filenames. Adapt them to the existing codebase.
+
+Use shared services rather than duplicating logic.
+
+Maintain a clear separation between:
+- UI.
+- Project state.
+- Generation orchestration.
+- Provider integrations.
+- Media processing.
+- Storage.
+- Authentication.
+- Error handling.
+
+Do not place sensitive API credentials in frontend code.
+
+## 22. TESTING AND ACCEPTANCE CRITERIA
+
+Do not mark this update complete until the following tests have been performed.
+
+### Navigation tests
+- Gallery opens correctly.
+- Image switch opens Image Gallery.
+- Video switch opens Video Generation Home.
+- Separate Video menu item opens the same Video Generation Home.
+- Existing menu items still work.
+- Returning between sections does not lose unrelated application state.
+
+### Workspace tests
+- Home UI matches the supplied reference.
+- New Project opens the secondary workspace.
+- Prompt submission opens the correct project.
+- Grid renders correctly.
+- Aspect-ratio cards display correctly.
+- Drag handles work.
+- Reset Layout works.
+- Full-screen works.
+- Mobile layout works.
+
+### Model tests
+- Search works.
+- Filters work.
+- Model details are correct.
+- Access labels are accurate.
+- Selected model routes to the correct adapter.
+- Unsupported models are not falsely presented as working.
+- Provider failures are handled correctly.
+
+### Generation tests
+- Test at least one genuinely configured and authorized video-generation provider.
+- Confirm that a real video-generation job is submitted.
+- Confirm that the provider's actual result is retrieved.
+- Confirm that the generated video can be previewed.
+- Confirm that export/download works.
+- Test a provider failure.
+- Test a quota/rate-limit response.
+- Test a temporary outage.
+- Test retry behaviour.
+
+### Image-generation tests
+- Submit a real image-generation request.
+- Confirm the correct image model is used.
+- Confirm the generated image is parsed correctly.
+- Save the image to Gallery.
+- Reopen it.
+- Download it.
+- Test failure handling.
+
+### Assistant tests
+- Simple video prompt.
+- Complex cinematic prompt.
+- Multi-scene request.
+- Uploaded reference image.
+- Uploaded video reference.
+- Unsupported request.
+- Long-duration project.
+- Failed clip recovery.
+- Follow-up revision request.
+
+### General Assistant tests
+- Video suggestion opens Video Studio.
+- Image suggestion opens Image Generation.
+- Existing suggestions still work.
+- Ordinary conversations are unaffected.
+
+### Regression tests
+Verify that the following remain functional:
+- General Assistant.
+- Research & Analysis.
+- Creative Writing.
+- Code Assistant.
+- Existing image Gallery.
+- Existing saved content.
+- Authentication.
+- User profile.
+- Theme switching.
+- Existing chat history.
+- Existing upload workflows.
+
+Do not alter excluded modes or unrelated features unless an actual integration dependency requires it.
+
+## 23. IMPLEMENTATION ORDER
+
+Work in the following order:
+
+**Phase 1 — Source audit and image-generation recovery**
+- Inspect existing code.
+- Identify actual API failures.
+- Repair confirmed issues.
+- Verify image generation.
+
+**Phase 2 — Video Studio UI**
+- Study supplied screenshots.
+- Implement Video Home UI.
+- Implement Project Workspace UI.
+- Add navigation.
+- Add Gallery Image/Video switching.
+- Implement responsive theme integration.
+
+**Phase 3 — Workspace interactions**
+- Grid canvas.
+- Video cards.
+- Aspect-ratio layouts.
+- Drag handles.
+- Project creation.
+- Prompt composer.
+- Upload manager.
+
+**Phase 4 — Model and provider architecture**
+- Model registry.
+- Provider adapters.
+- Accurate model information.
+- Verified free-tier integrations.
+- Provider routing and fallback.
+
+**Phase 5 — Video-generation workflow**
+- Real generation requests.
+- Background job handling.
+- Status updates.
+- Result retrieval.
+- Preview and export.
+
+**Phase 6 — Professional AI assistant**
+- Prompt understanding.
+- Storyboard planning.
+- Multi-scene orchestration.
+- Reference analysis.
+- Clip recovery.
+- Revision support.
+
+**Phase 7 — General Assistant integration**
+- Video suggestions.
+- Correct feature routing.
+- Image/video prompt transfer.
+
+**Phase 8 — Testing and final verification**
+- Complete acceptance tests.
+- Fix confirmed bugs.
+- Check security.
+- Check performance.
+- Verify all existing features.
+
+## 24. FINAL IMPLEMENTATION REPORT
+
+After implementation, provide a clear report containing:
+
+1. What was inspected.
+2. What was implemented.
+3. What existing bugs were identified.
+4. What image-generation issues were fixed.
+5. Which video-generation providers are genuinely connected.
+6. Which exact models were verified.
+7. Which models are genuinely free, free-tier, paid, unavailable, or coming soon.
+8. Whether real video generation was successfully tested.
+9. Whether video preview and export were tested.
+10. Whether multi-clip production works.
+11. Which features remain incomplete.
+12. Any API, provider, hosting, or storage limitations.
+13. Any security or privacy changes.
+14. Any remaining errors.
+
+Clearly distinguish implemented, tested, partially implemented, and not implemented features.
+
+**Do not provide a fake completion report.**
+
+---
+
+# FINAL PRODUCT VISION
+
+B-Box should become a unified creative AI workspace.
+
+The user should be able to open Gallery for image creation or switch to Video for a complete video-generation experience.
+
+The Video Studio should provide a beautiful Luma-inspired workspace layout, original B-Box styling, a grid-based creative canvas, movable panels, video cards, model selection, reference uploads, project management, and a highly capable conversational creative assistant.
+
+The assistant should understand the user's goal, plan complex projects, divide long videos into scenes, coordinate supported generation models, and assemble the actual results where the infrastructure permits.
+
+Image Generation must also be repaired and remain fully integrated.
+
+**Most important: prioritise genuine functionality, correct provider integrations, reliable results, security, and honest free-tier availability. Never replace real functionality with fake buttons, fake model connections, simulated progress, or success messages without generated output.**
